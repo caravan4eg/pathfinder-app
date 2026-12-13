@@ -682,6 +682,54 @@ html{scroll-padding-bottom:120px}.sheet>div{scroll-padding-bottom:120px}
 .sendb{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;cursor:pointer;transition:opacity .15s}
 .sendb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sendb.idle,.sendb:disabled{opacity:.35;cursor:default}
+
+/* правки после проверки с Анней 13.12 */
+@media (max-width:1099px){.hgrid .wkc{order:0}.hgrid .bagt{order:7}}
+.wkc h3{font-family:var(--font-head)}
+.wkl{list-style:none;margin:8px 0 0;padding:0}
+.wkl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--soft)}
+.wkl li:first-child{border-top:0}
+.wbody{flex:1;min-width:0;text-align:left;background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer}
+.wbody b{display:block;font-size:16px;line-height:1.3}
+.wbody small{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.wbody small.late{color:var(--terra)}
+.wkl li.dn .wbody b{color:var(--ink2)}
+.chk{flex:none;cursor:pointer;position:relative;display:inline-grid}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk span{width:28px;height:28px;border-radius:50%;border:2px solid var(--acc);background:var(--card);display:grid;place-items:center}
+.chk span{color:var(--acc-ink)}.chk span .i{width:16px;height:16px;stroke:currentColor;opacity:0}
+.chk:hover span{background:var(--acc-soft)}
+.chk input:checked+span{background:var(--green);border-color:var(--green)}
+.chk input:checked+span .i{opacity:1}
+.chk input:focus-visible+span{outline:3px solid var(--link);outline-offset:2px}
+.chk input:disabled{cursor:default}
+.plan .chk{margin-top:1px}
+.plan .sn{font-style:normal;color:var(--ink2);font-weight:500}
+.cplan .num span{border:0;background:var(--soft);color:var(--ink2);width:28px;height:28px;font-size:14px}
+.cplan .num{cursor:default}
+.upb{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:36px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--acc);background:var(--card);color:var(--acc);font:600 14px var(--font-body);cursor:pointer}
+.upb .i{width:16px;height:16px}
+.upb:hover{background:var(--acc-soft)}
+.upb.sm{margin:0;flex:none}
+.wico{flex:none;width:28px;display:grid;place-items:center}
+@media (max-width:559px){.wkl li{flex-wrap:wrap}.wkl .wbody{flex:1 1 calc(100% - 40px)}.wkl .upb.sm{margin-left:40px}}
+#workb.flash{outline:3px solid var(--ms);outline-offset:3px;transition:outline-color .3s}
+.pdone{display:inline-flex;align-items:center;gap:4px;font:600 13px var(--font-body);color:var(--green);white-space:nowrap}
+.pdone .i{width:14px;height:14px}
+.hm button{aspect-ratio:1;border-radius:6px;display:block;background:var(--acc);border:0;padding:0;cursor:pointer;opacity:var(--o,1);min-width:0}
+.hm button.l0{background:transparent;border:1.5px dashed var(--soft);opacity:1}
+.hm button.today{outline:2px solid var(--ms);outline-offset:2px}
+.hm button:hover{box-shadow:0 0 0 2px var(--acc)}
+.hm button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.jl{display:flex;flex-direction:column}
+.jr{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border:0;border-bottom:1px dashed var(--soft);background:none;color:inherit;font:inherit;font-size:15px;text-align:left;width:100%}
+.jl .jr:last-child{border-bottom:0}
+button.jr{cursor:pointer}
+button.jr:hover .sp b{color:var(--acc)}
+.jr .jd{width:56px;flex:none;font-size:13px;color:var(--ink2);padding-top:2px}
+.jr .jch{flex:none;color:var(--ink2)}
+.jr .jch .i{width:16px;height:16px}
+.dsh{font-size:15px;margin:14px 0 2px}
 </style>
 </head>
 <body>
@@ -799,6 +847,11 @@ const stStatus=n=>S.reviews[n]?'done':n===curStage()?'now':'ahead';
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function weekRange(){const d=new Date(today);const day=d.getDay()||7;const a=new Date(d);a.setDate(d.getDate()-day+1);const b=new Date(a);b.setDate(a.getDate()+6);return fmt(iso(a))+' — '+fmt(iso(b))}
 function weekTasks(){const n=curStage();const list=tasksOf(n).filter(x=>!closed(x.id));const w=list.filter(x=>ts(x.id).st==='work'||ts(x.id).st==='redo');const rest=list.filter(x=>!w.includes(x));return [...w,...rest].slice(0,5)}
+function weekCard(){const L=weekTasks().slice(0,3);if(!L.length)return '';
+ return `<section class="card wkc" aria-labelledby="wkh"><div class="row"><h3 class="sp" id="wkh">На этой неделе</h3><span class="gsum">${pl(L.length,'задача','задачи','задач')}</span></div><ul class="wkl">${L.map(x=>{const t=ts(x.id),n=x.steps.length,i=t.steps.findIndex((v,k)=>k<n&&!v),all=n&&(i<0||i>=n),hid='task-'+x.id.replace('.','-'),late=x.due<TODAY;
+  const sub=x.course||!n?'Пройди курс и загрузи сертификат':all?'Все шаги готовы — покажи ассистенту':`<span>Шаг ${i+1} из ${n}:</span> <span>${esc(x.steps[i][0])}</span>`;
+  const ctl=x.course||!n?`<button class="upb sm" data-upl="${hid}" aria-label="Загрузить результат: ${esc(x.title)}">${I.up||''}Загрузить</button>`:`<label class="chk" title="${all?'Шаги готовы':'Отметить шаг'}"><input type="checkbox" data-wstep="${x.id}" ${all?'checked disabled':''} aria-label="${all?'Все шаги готовы':'Шаг '+(i+1)+' выполнен: '+esc(x.steps[i][0])}"><span>${I.check}</span></label>`;
+  return `<li class="${all?'dn':''}">${x.course||!n?`<span class="wico" aria-hidden="true">${tIco(x,28)}</span>`:ctl}<button class="wbody" data-go="${hid}"><b>${esc(x.title)}</b><small>${sub}</small><small class="${late?'late':''}">${late?'просрочено · ':'до '}${fmt(x.due)}${x.key?' · обязательная':''}</small></button>${x.course||!n?ctl:''}</li>`}).join('')}</ul><p class="gsum" style="margin:6px 0 0">Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.</p></section>`}
 function schedule(){const c=curStage(),p=planStage();if(c===p)return{t:'В графике',c:'p-done'};if(c<p)return{t:'Отстаю на этап',c:'p-redo'};return{t:'Впереди графика',c:'p-done'}}
 
 /* ---------- pieces ---------- */
@@ -866,7 +919,7 @@ function contactCard(){const L=S.notes.filter(n=>n.type==='контакт'&&n.ne
  return `<div class="card"><h3>Контакты: следующие шаги</h3>${L2.map(n=>{const late=n.nextDate<TODAY;return `<div class="li" style="cursor:default"><input type="checkbox" data-cdone="${n.id}" aria-label="Сделано: ${esc(n.next)}"><span class="tx"><span class="t1">${esc(n.next)}</span><span class="sub">${esc(n.who)}${n.where?' · '+esc(n.where):''} · <span style="${late?'color:var(--terra)':''}">${late?'просрочено, ':''}${fmt(n.nextDate)}</span></span></span><button class="edb" data-edn="${n.id}" aria-label="Изменить">${I.edit}</button></div>`}).join('')}</div>`}
 const I=(()=>{const w=(p,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;return{
  star:w('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>','star'),
- check:w('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),cross:w('<path d="M6 6l12 12M18 6L6 18"/>'),
+ check:w('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),up:w('<path d="M12 15V4.5M7.5 9 12 4.5 16.5 9M5 19.5h14"/>'),cross:w('<path d="M6 6l12 12M18 6L6 18"/>'),
  flag:w('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),chev:w('<path d="M9 5l7 7-7 7"/>','chv'),ext:w('<path d="M8 16L17 7M9 7h8v8"/>','ext'),chevL:w('<path d="M15 5l-7 7 7 7"/>','chv'),
  mv:w('<path d="M8 4v16M8 4L4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/>'),edit:w('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),close:w('<path d="M6 6l12 12M18 6L6 18"/>')}})();
 const pl=(k,a,b,c)=>k+' '+(k%10===1&&k%100!==11?a:[2,3,4].includes(k%10)&&![12,13,14].includes(k%100)?b:c);
@@ -875,8 +928,15 @@ function rhythm(){const A=activity(),t0=new Date(TODAY+'T12:00'),dow=(t0.getDay(
  const days=window.PF_I18N?PF_I18N.days():['П','В','С','Ч','П','С','В'];let h=`<span></span>${days.map(d=>`<span>${d}</span>`).join('')}`,n=0;
  for(let w=0;w<4;w++){const d0=new Date(start);d0.setDate(start.getDate()+w*7);h+=`<span>${d0.getDate()}</span>`;
   for(let d=0;d<7;d++){const dt=new Date(start);dt.setDate(start.getDate()+w*7+d);const k=iso(dt),fut=k>TODAY,v=Math.min(A[k]||0,3);if(!fut&&v)n++;
-   h+=`<i class="${fut?'fut':v?'':'l0'} ${k===TODAY?'today':''}" style="${!fut&&v?`opacity:${[0,.35,.65,.95][v]}`:''}" title="${fmt(k)}${fut?'':' · '+(v?pl(A[k],'запись','записи','записей'):'нет записей')}"></i>`}}
- return `<section class="rhythm" aria-label="Ритм занятий"><div class="row" style="flex-wrap:wrap"><h3 class="sp">Ритм за 4 недели</h3><span class="gsum"><b>${n}</b> ${pl(n,'день','дня','дней').replace(/^\d+ /,'')} с делами</span></div><div class="hm" role="img" aria-label="${n} дней с делами за 4 недели">${h}</div><div class="gsum">насыщеннее — больше дел за день · рамка — сегодня</div></section>`}
+   const lab=fmt(k)+(fut?'':' · '+(v?pl(A[k],'запись','записи','записей'):'нет записей'));h+=fut?`<i class="fut ${k===TODAY?'today':''}" title="${lab}"></i>`:`<button class="${v?'':'l0'} ${k===TODAY?'today':''}" data-day="${k}" style="${v?`--o:${[0,.35,.65,.95][v]}`:''}" title="${lab}" aria-label="${lab}"></button>`}}
+ return `<section class="rhythm" aria-label="Ритм занятий"><div class="row" style="flex-wrap:wrap"><h3 class="sp">Ритм за 4 недели</h3><span class="gsum"><b>${n}</b> ${pl(n,'день','дня','дней').replace(/^\d+ /,'')} с делами</span></div><div class="hm" role="group" aria-label="${n} дней с делами за 4 недели">${h}</div><div class="gsum">насыщеннее — больше дел за день · рамка — сегодня · нажми на день, чтобы увидеть дела</div>${(()=>{const J=(S.journal||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,3);return J.length?`<div class="row" style="margin-top:12px"><h3 class="sp">Журнал</h3><button class="lnk small" data-journal>Весь журнал${I.chev}</button></div><div class="jl">${J.map(jRow).join('')}</div>`:''})()}</section>`}
+const jTask=t=>{const m=/^(\d+\.\d+)\s/.exec(t||'');return m&&T.some(x=>x.id===m[1])?m[1]:null};
+const jStage=t=>{const s=STAGES.find(z=>(t||'').startsWith(z.city+':')||(t||'').startsWith('Этап «'+z.city+'»'));return s?s.n:null};
+function jRow(j){const id=jTask(j.t),sn=!id&&jStage(j.t),go=id?'task-'+id.replace('.','-'):sn?'stage-'+sn:'';const tt=id&&task(id).title,rest=tt&&j.t.startsWith(id+' '+tt)?j.t.slice(id.length+tt.length+1):null;const inner=`<span class="jd">${fmt(j.d)}</span><span class="sp"><b>${JK[j.k]||j.k}</b> · ${rest!==null?`${id} <span>${esc(tt)}</span>${rest?`<span>${esc(rest)}</span>`:''}`:esc(j.t)}</span>${demoTag(j)}${go?`<span class="jch" aria-hidden="true">${I.chev}</span>`:''}`;
+ return go?`<button class="jr" data-go="${go}">${inner}</button>`:`<div class="jr">${inner}</div>`}
+function daySheet(k){const J=(S.journal||[]).filter(j=>j.d===k),N=(S.notes||[]).filter(n=>n.date===k),D=(S.items||[]).filter(i=>i.date===k),SB=[];T.forEach(x=>(ts(x.id).subs||[]).forEach(z=>{if(z.date===k&&!J.some(j=>jTask(j.t)===x.id))SB.push({d:k,k:'сдано',t:x.id+' '+x.title})}));
+ const L=[...J,...SB];const none=!L.length&&!N.length&&!D.length;
+ sheet(`<h2>${fmt(k)}${k===TODAY?' · сегодня':''}</h2>${none?'<p class="muted">В этот день записей нет.</p>':''}${L.length?`<h3 class="dsh">Что делала</h3><div class="jl">${L.map(jRow).join('')}</div>`:''}${N.length?`<h3 class="dsh">Записи в блокноте</h3><div class="jl">${N.map(n=>`<button class="jr" data-go="notebook"><span class="pill">${n.type}</span><span class="sp">${esc(n.type==='термин'?n.en+' · '+n.ru:n.type==='контакт'?n.who:n.text||'')}</span><span class="jch" aria-hidden="true">${I.chev}</span></button>`).join('')}</div>`:''}${D.length?`<h3 class="dsh">Документы</h3><div class="jl">${D.map(i=>`<button class="jr" data-go="backpack"><span class="sp">${esc(i.title||'')}</span><span class="jch" aria-hidden="true">${I.chev}</span></button>`).join('')}</div>`:''}`,el=>{el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)})})}
 const gpct=()=>{const dn=STAGES.filter(x=>stStatus(x.n)==='done').length,n=curStage(),own=T.filter(x=>x.s===n),c=own.length?own.filter(x=>closed(x.id)).length/own.length:0;return Math.round((dn+(stStatus(n)==='done'?0:c))/9*100)};
 const FLAG8='<svg class="gflag" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 21V2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 2.6l12 3.6-12 4.2z" fill="var(--ms)"/></svg>';
 function bagTiles(){const docs=S.items.filter(i=>i.tab==='docs'),port=docs.filter(i=>i.port&&!i.demo).length,nmat=Object.keys(M).length+S.items.filter(i=>i.tab==='road').length,nn=(S.notes||[]).length;const A=C.art||{};
@@ -895,13 +955,14 @@ function home(){const n=curStage(),st=STAGES[n-1],sc=schedule();
  return [top('<span class="brandt"><img src="'+LOGO+'" alt=""><span class="wmw"><b class="wm">Path<span>Finder</span></b><small class="slog">От идеи к результату</small></span></span><span class="deskt">Главная</span>',0),`
  <p class="hello">${hello()}</p>
  <div class="hgrid"><div class="hc1">
+ ${weekCard()}
  <section class="gc hero" aria-label="Цель"><div class="ghero">${routeDone()&&C.art.finish?`<img class="gowl" src="${IMG(C.art.finish)}" alt="" aria-hidden="true" decoding="async">`:OWL&&OWL.hint?`<img class="gowl" src="${IMG(OWL.hint)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="gmain"><div class="gtop"><div><div class="eyb">Цель</div><h2>${GOAL}</h2><div class="gline">Этап ${n} из ${STAGES.length} · до конца ${RM[+C.finish.date.slice(5,7)-1]} ${C.finish.date.slice(0,4)}</div></div><div class="gright">${routeDone()&&sealSrc()?sealTag():`<div class="gpct" aria-label="Пройдено ${gpct()}% пути">${gpct()}%</div><span class="gbadge ${sc.c==='p-redo'?'late':''}">${stt}</span>`}</div></div></div></div><div class="gbub"><p>${esc(hint)}</p>${cur?`<button class="lnk small" data-seen data-go="task-${cur.id.replace('.','-')}">Открыть задачу <span aria-hidden="true">→</span></button>`:`<button class="lnk small" data-chat>Спросить ассистента <span aria-hidden="true">→</span></button>`}</div>${mlineG()}</section>
  <section class="fcard" aria-label="Сейчас"><div class="ey"><span class="eyb">Сейчас · этап ${n} из ${STAGES.length}</span><span class="mono">${fmt(st.from)} — ${fmt(st.to)}</span></div><div class="fhd"><h2>${st.city}</h2>${stArt(n,'fst')}</div>
  <div class="fbar" role="progressbar" aria-label="Задачи этапа" aria-valuenow="${dn}" aria-valuemax="${mine.length}"><i style="width:${mine.length?dn/mine.length*100:0}%"></i></div>
  <div class="mono" style="color:var(--ink2)">${dn} из ${mine.length} задач · ${wl?pl(wl,'неделя','недели','недель')+' до итогов':'итоги на этой неделе'}</div>
  ${cur?`<div class="fnext"><div><div class="small muted">Следующая задача${cur.key?' · обязательная':''}</div><div class="fnt"><b>${esc(cur.title)}</b>${late?`<span class="lbadge">просрочено · ${fmt(cur.due)}</span>`:`<span class="mono" style="color:var(--ink2)">до ${fmt(cur.due)}</span>`}</div></div><button class="btn pillb" data-go="task-${cur.id.replace('.','-')}">Продолжить</button></div>`:`<div class="fnext"><div><b>Задачи этапа выполнены</b></div><button class="btn" data-review="${n}">Подвести итоги</button></div>`}</section>
  
- ${bagTiles()}${rhythm()}</div><div class="hc2">${nearCard()}
+ ${rhythm()}</div><div class="hc2">${nearCard()}
  ${firstSteps()}
  ${recurCard()}
  ${contactCard()}
@@ -913,7 +974,7 @@ function weeks(){const out=[];let d=new Date('2026-11-09T12:00');const end=new D
 const legend=()=>`<div class="legend" aria-label="Обозначения"><span>${mk('done')}готово</span><span>${mk('work')}в работе</span><span>${mk('todo')}не начата</span><span>${mk('redo')}доработать</span><span>${I.star}обязательная</span></div>`;
 function routeMetro(){const cs=curStage();return `<div class="metro" role="list">${STAGES.map(st=>{const ss=stStatus(st.n),list=tasksOf(st.n),own=T.filter(x=>x.s===st.n),dn=own.filter(x=>closed(x.id)).length,bg=own.filter(x=>ts(x.id).bag&&ts(x.id).bag!==st.n);
  const sr=`${st.city}, ${st.what}, ${ss==='done'?'пройден':ss==='now'?'ты здесь':'впереди'}`;
- return `<div class="mst ${ss}" role="listitem" style="${scv(st.n)}"><span class="mdot" aria-hidden="true">${ss==='done'?I.check:''}</span><details ${st.n===cs?'open':''}><summary aria-label="${esc(sr)}"><span class="sp"><span class="mname">${st.city}</span>${ss==='now'?'<span class="here">Ты здесь</span>':''}<span class="mmeta">${st.what} · ${fmt(st.from)} — ${fmt(st.to)}</span>${bg.length?`<span class="mmeta">${bg.length} ${bg.every(x=>closed(x.id))?'доделана':'доделывается'} в этапе «${STAGES[ts(bg[0].id).bag-1].city}»</span>`:''}</span><span class="mcnt">${ss==='done'?`<span class="v2only">${stamp(st.n)}</span>`:own.length?dn+' из '+own.length:''}</span><span class="mchev">${I.chev}</span></summary>
+ return `<div class="mst ${ss}" role="listitem" style="${scv(st.n)}"><span class="mdot" aria-hidden="true">${ss==='done'?I.check:''}</span><details ${st.n===cs?'open':''}><summary aria-label="${esc(sr)}"><span class="sp"><span class="mname">${st.city}</span>${ss==='now'?'<span class="here">Ты здесь</span>':''}<span class="mmeta">${st.what} · ${fmt(st.from)} — ${fmt(st.to)}</span>${bg.length?`<span class="mmeta">${bg.length} ${bg.every(x=>closed(x.id))?'доделана':'доделывается'} в этапе «${STAGES[ts(bg[0].id).bag-1].city}»</span>`:''}</span><span class="mcnt">${ss==='done'?`<span class="pdone">${I.check}<span>Пройдено</span> · ${fmt(passDate(st.n))}</span>`:own.length?dn+' из '+own.length:''}</span><span class="mchev">${I.chev}</span></summary>
  <div class="branch">${list.length?list.map(x=>taskRow(x,st.n)).join(''):'<p class="small muted" style="margin:6px 0">Задачи ассистент разложит ближе к выходу на этап.</p>'}<button class="lnk small" data-go="stage-${st.n}" style="margin:4px 0 2px">Открыть этап${I.chev}</button></div></details></div>`}).join('')}</div>`}
 const SHORT=C.short;
 const mline=()=>{const cs=curStage();return `<button class="mline lab" data-go="route" aria-label="Маршрут: этап ${cs} из ${STAGES.length}, ${STAGES[cs-1].city}. Открыть схему">${STAGES.map((s,i)=>{const ss=stStatus(s.n);return `${i?`<i class="${ss!=='ahead'?'g':''}" style="${scv(s.n)}"></i>`:''}<b class="${ss==='done'?'g':ss==='now'?'now':''} ${i%2?'dn':'up'} ${i===0?'first':i===8?'last':''}" style="${scv(s.n)}"><span aria-hidden="true">${SHORT[i]}</span></b>`}).join('')}</button>`};
@@ -1024,10 +1085,11 @@ const xt=s=>{s=esc(s);const i=s.lastIndexOf(' ');return i<0?`<span class="xl">${
 function matCard(k){const m=M[k],d=MD[k]||'';const inner=`${mIco(m)}<span class="sp"><b>${m.u?xt(m.t):esc(m.t)}</b>${d?`<span class="small muted" style="display:block">${esc(d)}</span>`:''}</span>`;
  return m.u?`<a class="mcard" href="${m.u}" target="_blank" rel="noopener">${inner}</a>`:m.body?`<button class="mcard" data-mat="${k}">${inner}${I.chev}</button>`:`<div class="mcard">${inner}</div>`}
 const sec=(t,lead)=>`<h3 class="tsec">${t}</h3>${lead?`<p class="lead">${lead}</p>`:''}`;
+const UPL=/в рюкзак|в «Документы»/i;
 function hintHtml(h,i){const m=h.match(/^(.{20,160}?[.!?])\s+(.+)$/s);if(!m||h.length<170)return `<div class="ptx">${esc(h)}</div>`;return `<div class="ptx">${esc(m[1])} <button class="lnk small" data-how="${i}" aria-expanded="false">подробнее</button><span id="hw-${i}" hidden> ${esc(m[2])}</span></div>`}
 function coursePlan(x){const prac=T.find(y=>y.s===x.s&&!y.course&&y.type==='Practice'&&y.o>x.o);const plat=/skillshop/i.test((M[x.mat[0]]||{}).u||'')?'Skillshop (Google)':/hubspot/i.test((M[x.mat[0]]||{}).u||'')?'HubSpot Academy':/semrush/i.test((M[x.mat[0]]||{}).u||'')?'Semrush Academy':'сайте курса';
  const P=[['Пройди обучение',`Модули курса — на ${plat}. Новые термины записывай в блокнот.`],prac?['Потренируйся на практике',`Знания из курса пригодятся в задаче ${prac.id} «${prac.title}».`]:null,['Сдай экзамен','Время, проходной балл и правила пересдачи — на странице экзамена. Прочитай до начала.'],['Сохрани результат','Скачай сертификат или сделай скриншот и покажи его ассистенту ниже.']].filter(Boolean);
- return `${sec('План выполнения','Это ориентир: уроки и задания даёт сам курс, отмечать шаги не нужно.')}<ol class="plan">${P.map((s,i)=>`<li><span class="num"><span>${i+1}</span></span><div class="sp"><b>${s[0]}</b><div class="ptx">${esc(s[1])}</div></div></li>`).join('')}</ol>`}
+ return `${sec('План выполнения','Это ориентир: уроки и задания даёт сам курс, отмечать шаги не нужно. Результат загрузи в последнем шаге.')}<ol class="plan cplan">${P.map((s,i)=>`<li><span class="num"><span>${i+1}</span></span><div class="sp"><b>${s[0]}</b><div class="ptx">${esc(s[1])}</div>${i===P.length-1&&!closed(x.id)?`<button class="upb" data-upl>${I.up||''}Загрузить</button>`:''}</div></li>`).join('')}</ol>`}
 function taskScr(id){const x=task(id),t=ts(id),st=STAGES[x.s-1];const last=t.subs[t.subs.length-1];const btnTxt=t.st==='redo'?'Показать исправленную работу':t.st==='sent'?'Показать ассистенту ещё раз':'Готово — показать ассистенту';
  const sdn=t.steps.filter(Boolean).length,late=x.due<TODAY&&!closed(x.id)&&t.st!=='sent';
  return [top('Задача '+x.id,1,''),`<section class="sthead thd"><span class="thico">${tIco(x,44)}</span><div class="row" style="gap:8px;flex-wrap:wrap;padding-right:56px"><span class="eyb">Задача ${x.id} · ${tType(x).k}</span>${pill(t.st)}${x.key?'<span class="pill">'+I.star+'обязательная</span>':''}${demoTag(t)}</div>
@@ -1040,7 +1102,7 @@ function taskScr(id){const x=task(id),t=ts(id),st=STAGES[x.s-1];const last=t.sub
  <div class="tgrid"><div class="tmain">${sec('Зачем это нужно')}<p class="body">${esc(x.why)}</p>
  ${x.course?`${sec('Что даст курс')}<p class="body">${esc(x.gives)}</p>`:`${sec('Что должно получиться')}<p class="body">${esc(x.res)}</p>`}${/симуляц|учебн/.test(x.mode)&&!x.course?`<div class="honest">Это учебная работа. В портфолио и CV она будет подписана как учебная, а не как реальный проект с клиентом.</div>`:''}
  ${x.mat.length?`${sec(x.course?'Где проходить':'Материалы для работы',x.course?'Уроки и тесты — на сайте курса. Пройди его там и сохрани сертификат.':x.mat.length>1?'Начни с первого. Остальное поможет разобраться глубже.':'')}${x.mat.map(matCard).join('')}`:''}
- ${x.course?coursePlan(x):`${sec('План выполнения',`Отмечай шаги по ходу — нажми на номер. Сделано ${t.steps.filter(Boolean).length} из ${x.steps.length}.`)}<ol class="plan">${x.steps.map((s,i)=>`<li class="${t.steps[i]?'dn':''}"><label class="num" title="Отметить шаг"><input type="checkbox" data-step="${i}" ${t.steps[i]?'checked':''} ${t.st==='done'?'disabled':''} aria-label="Шаг ${i+1} выполнен: ${esc(s[0])}"><span>${t.steps[i]?I.check:i+1}</span></label><div class="sp"><b>${esc(s[0])}</b>${s[1]?hintHtml(s[1],i):''}</div></li>`).join('')}</ol>`}
+ ${x.course?coursePlan(x):`${sec('План выполнения',`Сделала шаг — поставь галочку в кружке. Готово ${t.steps.filter(Boolean).length} из ${x.steps.length}.`)}<ol class="plan">${x.steps.map((s,i)=>`<li class="${t.steps[i]?'dn':''}"><label class="chk" title="Отметить шаг"><input type="checkbox" data-step="${i}" ${t.steps[i]?'checked':''} ${t.st==='done'?'disabled':''} aria-label="Шаг ${i+1} выполнен: ${esc(s[0])}"><span>${I.check}</span></label><div class="sp"><b><em class="sn">${i+1}.</em> ${esc(s[0])}</b>${s[1]?hintHtml(s[1],i):''}${t.st!=='done'&&UPL.test(s[0]+' '+(s[1]||''))?`<button class="upb" data-upl>${I.up||''}Загрузить</button>`:''}</div></li>`).join('')}</ol>`}
  <button class="lnk" data-tnote="${x.id}" style="margin:6px 0 0">${I.edit}Записать в блокнот: термин, вопрос, мысль</button>
  </div><aside class="tside">
  ${t.st==='done'?`<div class="card" style="background:var(--greenbg);margin-top:16px"><b>${I.check}Готово ${last?fmt(last.date):''}</b>${demoTag(last)}<div class="small">Работа лежит в рюкзаке, во вкладке «Документы».</div></div>${(t.files||[]).length?slotsHtml(x,false):''}`:`
@@ -1274,7 +1336,7 @@ function editNote(id){const n=S.notes.find(z=>z.id===id);if(!n)return;const f=(k
   el.querySelector('#esv').onclick=()=>{n.s=link.s||0;if(link.task)n.task=link.task;else delete n.task;if(n.type==='термин'){if(!v('en')||!v('fr')||!v('ru'))return toast('Нужен термин на всех трёх языках: EN, FR, RU');Object.assign(n,{en:v('en'),fr:v('fr'),ru:v('ru')})}else if(n.type==='контакт'){if(!v('who'))return toast('Нужно имя');if(v('nd')!==(n.nextDate||'')||v('nx')!==(n.next||''))n.nextDone=0;Object.assign(n,{who:v('who'),where:v('where'),how:v('how'),next:v('nx'),nextDate:v('nd')})}else if(!v('tx'))return toast('Запись пустая');n.text=v('tx');if(n.type==='вопрос')n.open=el.querySelector('#ans').checked?0:1;save();closeSheet();toast('Сохранено ✓');render()};
   el.querySelector('#edl').onclick=()=>{const b=el.querySelector('#edl');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';return}S.notes=S.notes.filter(z=>z.id!==id);save();closeSheet();toast('Удалено');render()}})}
 function notebook(){const map={'Глоссарий':x=>x.type==='термин','Заметки':x=>['заметка','вопрос','идея'].includes(x.type),'Контакты':x=>x.type==='контакт'};let body;
- if(nbTab==='Журнал')body=`<div class="card">${S.journal.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(j=>`<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--soft);align-items:flex-start"><span class="small muted" style="width:56px;flex:none">${fmt(j.d)}</span><span class="sp"><b>${JK[j.k]||j.k}</b> · ${esc(j.t)}</span>${demoTag(j)}</div>`).join('')}</div><p class="small muted">Журнал пишется сам, записи не меняются.</p>`;
+ if(nbTab==='Журнал')body=`<p class="small muted" style="margin:0 0 6px">Журнал пишется сам: что ты сделала и когда. Нажми на запись, чтобы открыть задачу или этап.</p><div class="card jl">${S.journal.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(jRow).join('')}</div>`;
  else{const cs=curStage();let l=S.notes.filter(map[nbTab]);const all=l.length;l=l.filter(n=>{const k=noteLink(n);return nbF==='cur'?k.s===cs:nbF==='none'?!k.s:true});
  const flt=`<div class="nbf" role="group" aria-label="Фильтр записей">${[['all','Все'],['cur','Текущий этап'],['none','Без привязки']].map(([k,t])=>`<button class="chipf ${nbF===k?'on':''}" aria-pressed="${nbF===k}" data-nbf="${k}">${t}</button>`).join('')}</div>`;
  const femp=all&&!l.length?`<div class="empty">${eArt('note')}${nbF==='cur'?'На этом этапе записей пока нет.':'Записей без привязки нет.'}</div>`:'';if(nbTab==='Глоссарий')l=l.slice().sort((a,b)=>(a.en||'').localeCompare(b.en||''));if(nbTab==='Глоссарий'&&l.length){body=flt+`<div class="small muted" style="margin:0 0 6px">${l.length} терминов · EN · FR · RU${TTS?' · нажми на динамик, чтобы услышать':''}</div><div class="card">${l.map(n=>`<div class="gl"><div class="glt"><b>${esc(n.en)}</b>${say(n.en,'en')} <span>· ${esc(n.fr)}</span>${say(n.fr,'fr')}${n.ru?` <span class="muted">· ${esc(n.ru)}</span>${say(n.ru,'ru')}`:''}${demoTag(n)}<button class="edb" data-edn="${n.id}" aria-label="Изменить">${I.edit}</button></div><div class="small">${esc(n.text)}</div>${(()=>{const k=noteLink(n);return k.s?`<div class="small muted">${esc(linkLabel(k))}</div>`:''})()}</div>`).join('')}</div>`;return [top('Рюкзак',0),bpTabs('nb')+`<div class="tabs t4" role="tablist">${['Журнал','Глоссарий','Заметки','Контакты'].map(t=>`<button class="tab ${nbTab===t?'on':''}" role="tab" aria-selected="${nbTab===t}" data-nb="${t}">${t}</button>`).join('')}</div>${body}`]}body=(all?flt:'');body+=l.length?l.map(n=>`<div class="card" ${n.id===lastNote?'style="border:2px solid var(--green)"':''}><div class="row"><span class="pill">${n.type}</span>${n.open?'<span class="pill p-work">открыт</span>':''}<span class="sp"></span>${demoTag(n)}<button class="edb" data-edn="${n.id}" aria-label="Изменить">${I.edit}</button></div>${n.type==='термин'?`<div class="note" style="margin-top:6px">${esc(n.en)} · ${esc(n.fr)} · ${esc(n.ru)}</div>`:''}${n.type==='контакт'?`<div class="note">${esc(n.who)}</div><div class="small">${esc(n.where||'')} ${esc(n.how||'')}</div>${n.next?`<div class="small" style="margin-top:4px">${n.nextDone?I.check:'→ '}${esc(n.next)}${n.nextDate?' · '+fmt(n.nextDate):''}</div>`:''}`:''}<div class="${n.type==='термин'||n.type==='контакт'?'small':'note'}">${esc(n.text)}</div><div class="small muted">${(()=>{const k=noteLink(n),own=n.src&&!/^Задача /.test(n.src)&&!STAGES.some(x=>x.city===n.src||x.cityRu===n.src)?esc(n.src)+' · ':'';return own+`<span class="lchip sm ${k.s?'':'none'}">${esc(linkLabel(k))}</span> · `})()}${fmt(n.date)}</div></div>`).join(''):femp?femp:`<div class="empty">${eArt(nbTab==='Контакты'&&C.art.contacts?'contacts':nbTab==='Глоссарий'&&C.art.glossary?'glossary':'note')}${nbTab==='Контакты'?'Контакты понадобятся с этапа «Нетворкинг». Добавить — кнопкой «+» внизу.':'Пока пусто. Добавить — кнопкой «+» внизу.'}</div>`}
@@ -1372,7 +1434,11 @@ function bind(h){const $=s=>document.querySelectorAll(s);
  {const bc=document.getElementById('bpCur');if(bc)bc.onchange=()=>{bpCur=bc.checked;try{localStorage.setItem('pf-bp-cur',bpCur?'1':'0')}catch(e){}render()}}
  document.querySelectorAll('details.lgd').forEach(d=>d.ontoggle=()=>{if(d.open)setTimeout(()=>document.addEventListener('click',function c(e){if(!d.contains(e.target)){d.open=false;document.removeEventListener('click',c)}}),0)});
  $('[data-bp]').forEach(b=>b.onclick=()=>{bpTab=b.dataset.bp;if(location.hash==='#notebook')go('backpack');else render()});
- $('[data-nb]').forEach(b=>b.onclick=()=>{nbTab=b.dataset.nb;render()});$('[data-nbf]').forEach(b=>b.onclick=()=>{nbF=b.dataset.nbf;render()});
+ $('[data-nb]').forEach(b=>b.onclick=()=>{nbTab=b.dataset.nb;render()});
+ $('[data-journal]').forEach(b=>b.onclick=()=>{nbTab='Журнал';go('notebook')});
+ $('[data-day]').forEach(b=>b.onclick=()=>daySheet(b.dataset.day));
+ $('[data-wstep]').forEach(c=>c.onchange=()=>{const id=c.dataset.wstep,x=task(id),t=ts(id),i=t.steps.findIndex((v,k)=>k<x.steps.length&&!v);if(i<0)return;t.steps[i]=true;S.fs=S.fs||{};S.fs.step=1;if(t.st==='todo'){t.st='work';log('в работе',id+' '+x.title)}save();toast(t.steps.filter(Boolean).length>=x.steps.length?'Все шаги готовы — покажи работу ассистенту':'Шаг отмечен ✓');render()});
+ $('[data-upl]').forEach(b=>b.onclick=()=>{const g=b.dataset.upl;const sc=()=>{const w=document.getElementById('workb');if(w){w.scrollIntoView({behavior:'smooth',block:'start'});w.classList.add('flash');setTimeout(()=>w.classList.remove('flash'),1600)}};if(g){go(g);setTimeout(sc,150)}else sc()});$('[data-nbf]').forEach(b=>b.onclick=()=>{nbF=b.dataset.nbf;render()});
  $('[data-port]').forEach(c=>c.onchange=()=>{const i=S.items.find(x=>x.id===c.dataset.port);i.port=c.checked;save();render()});
  const af=document.getElementById('addFind');if(af)af.onclick=()=>sheet(`<h2>В дорогу</h2><div class="tabs" id="fk"><button class="tab on" data-k="находка">находка</button><button class="tab" data-k="черновик">черновик</button></div><input class="fld" id="ft" placeholder="Название"><input class="fld" id="fu" type="url" placeholder="Ссылка (по желанию)" style="margin-top:6px"><button class="btn" style="margin-top:12px" id="fs">Добавить</button><button class="btn sec" style="margin-top:8px" data-close>Отмена</button>`,el=>{let k='находка';el.querySelectorAll('#fk .tab').forEach(b=>b.onclick=()=>{k=b.dataset.k;el.querySelectorAll('#fk .tab').forEach(z=>z.classList.toggle('on',z===b))});el.querySelector('#fs').onclick=()=>{const t=el.querySelector('#ft').value.trim();if(!t)return toast('Нужно название');S.items.push({id:'i'+Date.now(),tab:'road',kind:k,title:t,url:el.querySelector('#fu').value.trim(),s:curStage(),date:TODAY});save();closeSheet();render()}});
  const lad=document.getElementById('ladd');if(lad){lad.onclick=()=>{langs().push({lang:'Английский',level:''});save();render()};

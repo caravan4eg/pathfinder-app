@@ -25,6 +25,15 @@ const DAYS1={ru:['П','В','С','Ч','П','С','В'],en:['M','T','W','T','F','S'
 
 /* ---------- whole sentences ---------- */
 const EX={
+'Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.':['The tick marks the task’s next step. Tap a task to open it.','La coche valide l’étape suivante de la tâche. Touche une tâche pour l’ouvrir.'],
+'Пройди курс и загрузи сертификат':['Take the course and upload the certificate','Suis le cours et dépose le certificat'],
+'Все шаги готовы — покажи ассистенту':['All steps done — show the assistant','Toutes les étapes sont faites — montre-les à l’assistant'],
+'насыщеннее — больше дел за день · рамка — сегодня · нажми на день, чтобы увидеть дела':['darker — more done that day · outline — today · tap a day to see what you did','plus foncé — plus d’activité ce jour-là · contour — aujourd’hui · touche un jour pour voir ce que tu as fait'],
+'Это ориентир: уроки и задания даёт сам курс, отмечать шаги не нужно. Результат загрузи в последнем шаге.':['This is a guide: the course gives the lessons and tasks, no need to tick steps. Upload the result in the last step.','C’est un repère : le cours donne les leçons et les exercices, inutile de cocher les étapes. Dépose le résultat à la dernière étape.'],
+'Журнал пишется сам: что ты сделала и когда. Нажми на запись, чтобы открыть задачу или этап.':['The log writes itself: what you did and when. Tap an entry to open its task or stage.','Le journal s’écrit tout seul : ce que tu as fait et quand. Touche une entrée pour ouvrir la tâche ou l’étape.'],
+'В этот день записей нет.':['Nothing recorded that day.','Rien d’enregistré ce jour-là.'],
+'На этой неделе':['This week','Cette semaine'],'Загрузить':['Upload','Déposer'],'Весь журнал':['Full log','Tout le journal'],'Пройдено':['Done','Terminé'],'Что делала':['What I did','Ce que j’ai fait'],'Записи в блокноте':['Notebook entries','Entrées du carnet'],'сегодня':['today','aujourd’hui'],
+'Шаг отмечен ✓':['Step ticked ✓','Étape cochée ✓'],'Все шаги готовы — покажи работу ассистенту':['All steps done — show your work to the assistant','Toutes les étapes sont faites — montre ton travail à l’assistant'],'Отметить шаг':['Tick the step','Cocher l’étape'],'Шаги готовы':['Steps done','Étapes faites'],'Все шаги готовы':['All steps done','Toutes les étapes sont faites'],
 'Спроси про задачу, маршрут, сроки или CV — ассистент видит, на каком ты этапе и что лежит в рюкзаке.':['Ask about a task, the route, deadlines or your CV — the assistant sees your stage and what is in your backpack.','Pose une question sur une tâche, le parcours, les délais ou le CV — l’assistant voit ton étape et le contenu de ton sac.'],
 'Спроси про задачу, маршрут или сроки — ассистент видит, на каком ты этапе и что лежит в рюкзаке.':['Ask about a task, the route or deadlines — the assistant sees your stage and what is in your backpack.','Pose une question sur une tâche, le parcours ou les délais — l’assistant voit ton étape et le contenu de ton sac.'],
 '«Авто» — как в системе или в Claude. Выбор запоминается за тобой.':['“Auto” follows your system or Claude. Your choice is remembered.','« Auto » suit le système ou Claude. Ton choix est gardé.'],
@@ -163,6 +172,11 @@ const PHRE=PH.map(p=>[new RegExp(`(^|[^${CYR}])${esc(p[0])}(?![${CYR}])`,'g'),p]
 const pl={en:(n,a,b)=>n==1?a:b,fr:(n,a,b)=>n<2?a:b};
 const DT=`\\d{1,2} [A-Za-zéûÀ-ÿ]+\\.?`;
 const P=[
+[/Шаг (\d+) из (\d+):/g,(m,a,b)=>[`Step ${a} of ${b}:`,`Étape ${a} sur ${b} :`]],
+[/Сделала шаг — поставь галочку в кружке\. Готово (\d+) из (\d+)\./g,(m,a,b)=>[`Done a step? Tick its circle. Done ${a} of ${b}.`,`Étape faite ? Coche son cercle. Fait ${a} sur ${b}.`]],
+[/^(\d+) (?:задача|задачи|задач)$/g,(m,n)=>[`${n} ${pl.en(+n,'task','tasks')}`,`${n} ${pl.fr(+n,'tâche','tâches')}`]],
+[/Загрузить результат: /g,()=>['Upload the result: ','Déposer le résultat : ']],
+[/Шаг (\d+) выполнен: /g,(m,a)=>[`Step ${a} done: `,`Étape ${a} faite : `]],
 [/(\d+)\s*(?:неделя|недели|недель) до итогов/g,(m,n)=>[`${n} ${pl.en(+n,'week','weeks')} to the review`,`${n} ${pl.fr(+n,'semaine','semaines')} avant le bilan`]],
 [/итоги на этой неделе/g,()=>['review this week','bilan cette semaine']],
 [/(\d+) из (\d+) задач/g,(m,a,b)=>[`${a} of ${b} tasks`,`${a} sur ${b} tâches`]],
