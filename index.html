@@ -684,7 +684,7 @@ html{scroll-padding-bottom:120px}.sheet>div{scroll-padding-bottom:120px}
 .sendb.idle,.sendb:disabled{opacity:.35;cursor:default}
 
 /* правки после проверки с Анней 13.12 */
-@media (max-width:1099px){.hgrid .wkc{order:0}.hgrid .bagt{order:7}}
+@media (max-width:1099px){.hgrid .wkc{order:2}.hgrid .bagt{order:7}}
 .wkc h3{font-family:var(--font-head)}
 .wkl{list-style:none;margin:8px 0 0;padding:0}
 .wkl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--soft)}
@@ -956,13 +956,13 @@ function home(){const n=curStage(),st=STAGES[n-1],sc=schedule();
  return [top('<span class="brandt"><img src="'+LOGO+'" alt=""><span class="wmw"><b class="wm">Path<span>Finder</span></b><small class="slog">От идеи к результату</small></span></span><span class="deskt">Главная</span>',0),`
  <p class="hello">${hello()}</p>
  <div class="hgrid"><div class="hc1">
- ${weekCard()}
  <section class="gc hero" aria-label="Цель"><div class="ghero">${routeDone()&&C.art.finish?`<img class="gowl" src="${IMG(C.art.finish)}" alt="" aria-hidden="true" decoding="async">`:OWL&&OWL.hint?`<img class="gowl" src="${IMG(OWL.hint)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="gmain"><div class="gtop"><div><div class="eyb">Цель</div><h2>${GOAL}</h2><div class="gline">Этап ${n} из ${STAGES.length} · до конца ${RM[+C.finish.date.slice(5,7)-1]} ${C.finish.date.slice(0,4)}</div></div><div class="gright">${routeDone()&&sealSrc()?sealTag():`<div class="gpct" aria-label="Пройдено ${gpct()}% пути">${gpct()}%</div><span class="gbadge ${sc.c==='p-redo'?'late':''}">${stt}</span>`}</div></div></div></div><div class="gbub"><p>${esc(hint)}</p>${cur?`<button class="lnk small" data-seen data-go="task-${cur.id.replace('.','-')}">Открыть задачу <span aria-hidden="true">→</span></button>`:`<button class="lnk small" data-chat>Спросить ассистента <span aria-hidden="true">→</span></button>`}</div>${mlineG()}</section>
  <section class="fcard" aria-label="Сейчас"><div class="ey"><span class="eyb">Сейчас · этап ${n} из ${STAGES.length}</span><span class="mono">${fmt(st.from)} — ${fmt(st.to)}</span></div><div class="fhd"><h2>${st.city}</h2>${stArt(n,'fst')}</div>
  <div class="fbar" role="progressbar" aria-label="Задачи этапа" aria-valuenow="${dn}" aria-valuemax="${mine.length}"><i style="width:${mine.length?dn/mine.length*100:0}%"></i></div>
  <div class="mono" style="color:var(--ink2)">${dn} из ${mine.length} задач · ${wl?pl(wl,'неделя','недели','недель')+' до итогов':'итоги на этой неделе'}</div>
  ${cur?`<div class="fnext"><div><div class="small muted">Следующая задача${cur.key?' · обязательная':''}</div><div class="fnt"><b>${esc(cur.title)}</b>${late?`<span class="lbadge">просрочено · ${fmt(cur.due)}</span>`:`<span class="mono" style="color:var(--ink2)">до ${fmt(cur.due)}</span>`}</div></div><button class="btn pillb" data-go="task-${cur.id.replace('.','-')}">Продолжить</button></div>`:`<div class="fnext"><div><b>Задачи этапа выполнены</b></div><button class="btn" data-review="${n}">Подвести итоги</button></div>`}</section>
  
+ ${weekCard()}
  ${rhythm()}</div><div class="hc2">${nearCard()}
  ${firstSteps()}
  ${recurCard()}
