@@ -619,7 +619,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media (max-width:560px){.gcat{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.gcat .gchip{flex:none;padding:0 10px;font-size:13.5px}}
 
 /* редизайн 12.12: пергамент, хвоя, латунь */
-html::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:var(--texture-op,0);mix-blend-mode:multiply;background-image:var(--texture,none)}
+html::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:var(--texture-op,0);mix-blend-mode:multiply;background-image:var(--texture,none);background-size:var(--texture-size,auto)}
 :root[data-pf-dark="1"]::after{opacity:var(--texture-op-d,0);mix-blend-mode:screen}
 .wm{font-family:var(--font-head);font-weight:600;color:var(--ink);letter-spacing:-.01em}.wm span{color:var(--ms)}
 .brand img,.brandt img{border-radius:50%!important}
@@ -747,18 +747,18 @@ button.jr:hover .sp b{color:var(--acc)}
 </nav>
 <script src="course.js"></script>
 <script src="themes/fieldbook.js"></script>
-<script src="themes/clean.js"></script>
+<script src="themes/clean.js"></script><script src="themes/workshop.js"></script>
 <script>/* тема оформления: пакет из themes/, выбор пользователя в localStorage pf-look и в db pf_prefs */
 (function(){const T=window.PF_THEMES||{};let id='fieldbook';try{id=localStorage.getItem('pf-look')||'fieldbook'}catch(e){}if(!T[id])id='fieldbook';const th=T[id]||{};window.PF_THEME=th;window.PF_LOOK=id;
  const C=window.PF_COURSE;C.art=Object.assign({},th.art||{},C.art||{});
  let css=':root{';for(const [k,v] of Object.entries(th.colors||{}))css+=`--${k}:light-dark(${v[0]},${v[1]});`;
  const f=th.fonts||{},sh=th.shape||{},tx=th.texture||{},op=tx.opacity||[0,0];
- css+=`--font-head:${f.head||'Georgia,serif'};--font-body:${f.body||'system-ui,sans-serif'};--font-hand:${f.hand||f.body||'cursive'};--r-card:${sh.card||'14px'};--r-sheet:${sh.sheet||'18px'};--r-ctl:${sh.control||'10px'};--shadow-card:${sh.shadow||'none'};--texture:${tx.image||'none'};--texture-op:${op[0]};--texture-op-d:${op[1]}}`;
+ css+=`--font-head:${f.head||'Georgia,serif'};--font-body:${f.body||'system-ui,sans-serif'};--font-hand:${f.hand||f.body||'cursive'};--r-card:${sh.card||'14px'};--r-sheet:${sh.sheet||'18px'};--r-ctl:${sh.control||'10px'};--shadow-card:${sh.shadow||'none'};--texture:${tx.image||'none'};--texture-size:${tx.size||'auto'};--texture-op:${op[0]};--texture-op-d:${op[1]}}`;
  const st=document.createElement('style');st.id='pf-theme';st.textContent=css;document.head.appendChild(st);
  if(f.url){const l=document.createElement('link');l.rel='stylesheet';l.href=f.url;document.head.appendChild(l)}
  const logo=C.art.logo||'icon.svg';document.querySelectorAll('link[rel=icon]').forEach(x=>x.href=logo);document.querySelectorAll('.brand img').forEach(x=>x.src=logo);
  document.documentElement.dataset.look=id})()</script>
-<script src="course.fr.js"></script>
+<script src="course.fr.js"></script><script src="course.en.js"></script>
 <script src="i18n.js"></script>
 <script>
 {
@@ -932,7 +932,8 @@ function rhythm(){const A=activity(),t0=new Date(TODAY+'T12:00'),dow=(t0.getDay(
  return `<section class="rhythm" aria-label="Ритм занятий"><div class="row" style="flex-wrap:wrap"><h3 class="sp">Ритм за 4 недели</h3><span class="gsum"><b>${n}</b> ${pl(n,'день','дня','дней').replace(/^\d+ /,'')} с делами</span></div><div class="hm" role="group" aria-label="${n} дней с делами за 4 недели">${h}</div><div class="gsum">насыщеннее — больше дел за день · рамка — сегодня · нажми на день, чтобы увидеть дела</div>${(()=>{const J=(S.journal||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,3);return J.length?`<div class="row" style="margin-top:12px"><h3 class="sp">Журнал</h3><button class="lnk small" data-journal>Весь журнал${I.chev}</button></div><div class="jl">${J.map(jRow).join('')}</div>`:''})()}</section>`}
 const jTask=t=>{const m=/^(\d+\.\d+)\s/.exec(t||'');return m&&T.some(x=>x.id===m[1])?m[1]:null};
 const jStage=t=>{const s=STAGES.find(z=>(t||'').startsWith(z.city+':')||(t||'').startsWith('Этап «'+z.city+'»'));return s?s.n:null};
-function jRow(j){const id=jTask(j.t),sn=!id&&jStage(j.t),go=id?'task-'+id.replace('.','-'):sn?'stage-'+sn:'';const tt=id&&task(id).title,rest=tt&&j.t.startsWith(id+' '+tt)?j.t.slice(id.length+tt.length+1):null;const inner=`<span class="jd">${fmt(j.d)}</span><span class="sp"><b>${JK[j.k]||j.k}</b> · ${rest!==null?`${id} <span>${esc(tt)}</span>${rest?`<span>${esc(rest)}</span>`:''}`:esc(j.t)}</span>${demoTag(j)}${go?`<span class="jch" aria-hidden="true">${I.chev}</span>`:''}`;
+const CKEY=t=>!!(window.PF_COURSE_I18N&&Object.values(PF_COURSE_I18N).some(d=>d&&d[t]));
+function jRow(j){const id=jTask(j.t),sn=!id&&jStage(j.t),go=id?'task-'+id.replace('.','-'):sn?'stage-'+sn:'';const m2=id&&/^(.*?)( \(проверка ассистента\))?$/.exec(j.t.slice(id.length+1));const inner=`<span class="jd">${fmt(j.d)}</span><span class="sp"><b>${JK[j.k]||j.k}</b> · ${id&&!CKEY(j.t)?`${id} <span>${esc(m2[1])}</span>${m2[2]?`<span>${esc(m2[2])}</span>`:''}`:CKEY(j.t)?`<span>${esc(j.t)}</span>`:esc(j.t)}</span>${demoTag(j)}${go?`<span class="jch" aria-hidden="true">${I.chev}</span>`:''}`;
  return go?`<button class="jr" data-go="${go}">${inner}</button>`:`<div class="jr">${inner}</div>`}
 function daySheet(k){const J=(S.journal||[]).filter(j=>j.d===k),N=(S.notes||[]).filter(n=>n.date===k),D=(S.items||[]).filter(i=>i.date===k),SB=[];T.forEach(x=>(ts(x.id).subs||[]).forEach(z=>{if(z.date===k&&!J.some(j=>jTask(j.t)===x.id))SB.push({d:k,k:'сдано',t:x.id+' '+x.title})}));
  const L=[...J,...SB];const none=!L.length&&!N.length&&!D.length;
