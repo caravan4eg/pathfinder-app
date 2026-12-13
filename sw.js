@@ -1,0 +1,20 @@
+/* PathFinder service worker: приложение открывается без сети.
+   Версия меняется автоматически при каждой выкладке (scripts/mksw.py). */
+const VERSION='pf-5e92b88557';
+const FILES=["./", "course.fr.js", "course.js", "i18n.js", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.png", "icon.svg", "img/backpack.webp", "img/calendar.webp", "img/contacts.webp", "img/files.webp", "img/finish.webp", "img/folder.webp", "img/glossary.webp", "img/icon-compass.webp", "img/journal.webp", "img/map.webp", "img/notebook.webp", "img/owl-face.webp", "img/owl-lantern.webp", "img/owl-think.webp", "img/owl-wave.webp", "img/owl.webp", "img/portfolio.webp", "img/seal-en.webp", "img/seal-fr.webp", "img/seal-ru.webp", "img/search.webp", "img/st1.webp", "img/st2.webp", "img/st3.webp", "img/st4.webp", "img/st5.webp", "img/st6.webp", "img/st7.webp", "img/st8.webp", "img/st9.webp", "index.html", "manifest.webmanifest", "themes/clean.js", "themes/fieldbook.js"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);
+  const fonts=u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com';
+  if(u.origin!==location.origin&&!fonts)return;
+  /* сначала из кэша, в фоне обновляем; без сети — кэш; страница без сети — index.html */
+  e.respondWith(caches.open(VERSION).then(async c=>{
+    const key=r.mode==='navigate'?'./':r;
+    const hit=await c.match(key,{ignoreSearch:r.mode==='navigate'});
+    const net=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque'))c.put(key,res.clone());return res}).catch(()=>null);
+    if(hit){e.waitUntil(net);return hit}
+    return (await net)||new Response('',{status:504});
+  }));
+});
