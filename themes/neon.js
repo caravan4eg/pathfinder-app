@@ -65,7 +65,8 @@ const c=(v)=>[v,v];
  .scene{filter:none}
  .sticon{display:grid!important;place-items:center;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ms) 70%,transparent);border-radius:18px;color:var(--ms);background:color-mix(in srgb,var(--ms) 8%,var(--card));box-shadow:0 0 18px color-mix(in srgb,var(--ms) 30%,transparent),inset 0 0 12px color-mix(in srgb,var(--ms) 15%,transparent)}
  .sticon svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ms) 70%,transparent))}
- @media (max-width:959px){.scene{transform:scaleX(-1);background-position:center 30%}}
+ .scene{transform:scaleX(-1);background-size:auto 78%;background-position:right 6% bottom 10%}
+ @media (min-width:960px){.scene{background-size:auto 82%;background-position:right 22% bottom 14%;opacity:.85}}
  .gc .perch{filter:drop-shadow(0 0 4px var(--bg)) drop-shadow(0 0 10px var(--bg)) drop-shadow(0 0 18px var(--bg))}
  .rimg,.eimg{background:none!important;padding:0!important}
  nav a[aria-current=page],nav a.on{text-shadow:0 0 12px color-mix(in srgb,var(--acc) 55%,transparent)}
