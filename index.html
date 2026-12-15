@@ -755,10 +755,10 @@ button.jr:hover .sp b{color:var(--acc)}
   <a href="#profile" data-n="profile"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.6 20.6c1.2-3.6 4-5.6 7.4-5.6s6.2 2 7.4 5.6"/></svg>Профиль</a>
 </nav>
 <script src="course.js"></script>
-<script src="themes/fieldbook.js"></script>
-<script src="themes/clean.js"></script><script src="themes/workshop.js"></script><script src="themes/watercolor.js"></script>
+<script src="themes/watercolor.js"></script><script src="themes/fieldbook.js"></script>
+<script src="themes/clean.js"></script><script src="themes/workshop.js"></script>
 <script>/* тема оформления: пакет из themes/, выбор пользователя в localStorage pf-look и в db pf_prefs */
-(function(){const T=window.PF_THEMES||{};let id='fieldbook';try{id=localStorage.getItem('pf-look')||'fieldbook'}catch(e){}if(!T[id])id='fieldbook';const th=T[id]||{};window.PF_THEME=th;window.PF_LOOK=id;
+(function(){const T=window.PF_THEMES||{};let id='watercolor';try{id=localStorage.getItem('pf-look')||'watercolor'}catch(e){}if(!T[id])id='watercolor';const th=T[id]||{};window.PF_THEME=th;window.PF_LOOK=id;
  const C=window.PF_COURSE;C.art=Object.assign({},th.art||{},C.art||{});
  let css=':root{';for(const [k,v] of Object.entries(th.colors||{}))css+=`--${k}:light-dark(${v[0]},${v[1]});`;
  const f=th.fonts||{},sh=th.shape||{},tx=th.texture||{},op=tx.opacity||[0,0];
