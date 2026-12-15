@@ -7,6 +7,8 @@
 const c=(v)=>[v,v];
 (window.PF_THEMES=window.PF_THEMES||{}).neon={
  id:'neon', version:1, dark:true,
+ /* картинки этапов курса (акварель) сюда не подходят: вместо них линейные значки этапов из приложения в светящейся плитке */
+ stageArt:'icon',
  name:{ru:'Неон',en:'Neon',fr:'Néon'},
  note:{ru:'Ночная карта, светящиеся контуры, всегда тёмная',en:'Night map, glowing outlines, always dark',fr:'Carte de nuit, contours lumineux, toujours sombre'},
  swatch:['#070C16','#A3E635','#22D3EE','#A855F7'],
@@ -61,6 +63,10 @@ const c=(v)=>[v,v];
  .mst:not(.done):not(.now) .mname{color:var(--ink2)}
  .here,.mst .here{background:var(--ms)!important;color:#04151A!important;box-shadow:0 0 12px color-mix(in srgb,var(--ms) 50%,transparent)}
  .scene{filter:none}
+ .sticon{display:grid!important;place-items:center;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ms) 70%,transparent);border-radius:18px;color:var(--ms);background:color-mix(in srgb,var(--ms) 8%,var(--card));box-shadow:0 0 18px color-mix(in srgb,var(--ms) 30%,transparent),inset 0 0 12px color-mix(in srgb,var(--ms) 15%,transparent)}
+ .sticon svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ms) 70%,transparent))}
+ @media (max-width:959px){.scene{transform:scaleX(-1);background-position:center 30%}}
+ .gc .perch{filter:drop-shadow(0 0 4px var(--bg)) drop-shadow(0 0 10px var(--bg)) drop-shadow(0 0 18px var(--bg))}
  .rimg,.eimg{background:none!important;padding:0!important}
  nav a[aria-current=page],nav a.on{text-shadow:0 0 12px color-mix(in srgb,var(--acc) 55%,transparent)}
  `

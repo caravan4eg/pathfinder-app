@@ -1297,7 +1297,7 @@ const EART={docs:'<path d="M14 30a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v29a4 4 0
  search:'<circle cx="34" cy="34" r="16"/><path d="M46 46l16 16"/><path d="M29 30a5 5 0 1 1 7 4.6c-1.4.7-2 1.6-2 3.4M34 42.5v.5" class="ac"/>',
  files:'<path d="M50 24L30 44a6 6 0 0 0 8.5 8.5l22-22a10 10 0 0 0-14-14L24 39a14 14 0 0 0 20 20l16-16"/>'};
 const EIMG={note:C.art.note,port:C.art.port,docs:C.art.bag,search:C.art.search,files:C.art.files,contacts:C.art.contacts,glossary:C.art.glossary};
-const stArt=(n,cls)=>{const a=C.art&&C.art.stages&&C.art.stages[n-1];return a?`<img class="${cls||'start'}" src="${IMG(a)}" alt="" aria-hidden="true" decoding="async">`:''};
+const stArt=(n,cls)=>{if(window.PF_THEME&&PF_THEME.stageArt==='icon')return `<span class="${cls||'start'} sticon" aria-hidden="true">${sIcon(n)}</span>`;const a=C.art&&C.art.stages&&C.art.stages[n-1];return a?`<img class="${cls||'start'}" src="${IMG(a)}" alt="" aria-hidden="true" decoding="async">`:''};
 const routeDone=()=>!!(S.reviews&&S.reviews[STAGES.length]);
 const sealSrc=()=>{const z=C.art&&C.art.seal;if(!z)return '';const l=(window.PF_I18N&&PF_I18N.lang)||'ru';return IMG(z[l]||z.ru)};
 const sealTag=(cls)=>`<img class="${cls||'seal'}" src="${sealSrc()}" alt="Маршрут пройден" decoding="async">`;
