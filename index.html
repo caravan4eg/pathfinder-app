@@ -571,6 +571,15 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .deskt{display:none}
 .top .brandt{visibility:visible;display:inline-flex;font-size:21px}.top .brandt>span{display:inline}
 .hello{margin:12px 2px 0;font:500 14px var(--font-body);color:var(--ink2)}
+/* слоты темы: пейзаж в шапке Главной (art.scene) и сова на карточке цели (art.perch) */
+.scene{height:210px;margin:-34px -16px -112px;background:var(--scene-l) center 38%/cover no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 52%,transparent 96%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 52%,transparent 96%);pointer-events:none}
+:root[data-pf-dark="1"] .scene{background-image:var(--scene-d)}
+.scene+.hgrid .gc.hero,.scene+.hgrid .fcard,.hello{position:relative;z-index:1}
+.gc.hasperch{position:relative;margin-top:64px;overflow:visible}
+.gc .perch{position:absolute;right:16px;top:-104px;height:118px;width:auto;pointer-events:none;z-index:2}
+.gc.hasperch .gtop{padding-right:70px}
+.wkc .wbody{position:relative}.wkc .wdeco{float:right;width:40px;height:40px;object-fit:contain;margin:0 0 4px 10px;opacity:.95}
+@media (min-width:960px){.scene{height:300px;margin:-8px -40px -176px;background-position:center 42%}.hgrid>div>.gc.hasperch,.gc.hasperch{margin-top:0}.gc .perch{height:150px;top:-136px;right:28px}.gc.hasperch .gtop{padding-right:96px}}
 @media (min-width:960px){.top .brandt{display:none}.deskt{display:inline}.hello{display:none}}
 
 .thd{padding-top:16px}.thd .thico{position:absolute;right:14px;top:14px}
@@ -747,13 +756,15 @@ button.jr:hover .sp b{color:var(--acc)}
 </nav>
 <script src="course.js"></script>
 <script src="themes/fieldbook.js"></script>
-<script src="themes/clean.js"></script><script src="themes/workshop.js"></script>
+<script src="themes/clean.js"></script><script src="themes/workshop.js"></script><script src="themes/watercolor.js"></script>
 <script>/* тема оформления: пакет из themes/, выбор пользователя в localStorage pf-look и в db pf_prefs */
 (function(){const T=window.PF_THEMES||{};let id='fieldbook';try{id=localStorage.getItem('pf-look')||'fieldbook'}catch(e){}if(!T[id])id='fieldbook';const th=T[id]||{};window.PF_THEME=th;window.PF_LOOK=id;
  const C=window.PF_COURSE;C.art=Object.assign({},th.art||{},C.art||{});
  let css=':root{';for(const [k,v] of Object.entries(th.colors||{}))css+=`--${k}:light-dark(${v[0]},${v[1]});`;
  const f=th.fonts||{},sh=th.shape||{},tx=th.texture||{},op=tx.opacity||[0,0];
- css+=`--font-head:${f.head||'Georgia,serif'};--font-body:${f.body||'system-ui,sans-serif'};--font-hand:${f.hand||f.body||'cursive'};--r-card:${sh.card||'14px'};--r-sheet:${sh.sheet||'18px'};--r-ctl:${sh.control||'10px'};--shadow-card:${sh.shadow||'none'};--texture:${tx.image||'none'};--texture-size:${tx.size||'auto'};--texture-op:${op[0]};--texture-op-d:${op[1]}}`;
+ css+=`--font-head:${f.head||'Georgia,serif'};--font-body:${f.body||'system-ui,sans-serif'};--font-hand:${f.hand||f.body||'cursive'};--r-card:${sh.card||'14px'};--r-sheet:${sh.sheet||'18px'};--r-ctl:${sh.control||'10px'};--shadow-card:${sh.shadow||'none'};--texture:${tx.image||'none'};--texture-size:${tx.size||'auto'};--texture-op:${op[0]};--texture-op-d:${op[1]};`;
+ const sc=C.art.scene,sp=x=>/[\/.]/.test(x)?x:'img/'+x+'.webp';if(sc){const [sl,sd]=Array.isArray(sc)?sc:[sc,sc];css+=`--scene-l:url("${sp(sl)}");--scene-d:url("${sp(sd||sl)}");`}
+ css+='}'+(th.css||'');
  const st=document.createElement('style');st.id='pf-theme';st.textContent=css;document.head.appendChild(st);
  if(f.url){const l=document.createElement('link');l.rel='stylesheet';l.href=f.url;document.head.appendChild(l)}
  const logo=C.art.logo||'icon.svg';document.querySelectorAll('link[rel=icon]').forEach(x=>x.href=logo);document.querySelectorAll('.brand img').forEach(x=>x.src=logo);
@@ -848,10 +859,10 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.get
 function weekRange(){const d=new Date(today);const day=d.getDay()||7;const a=new Date(d);a.setDate(d.getDate()-day+1);const b=new Date(a);b.setDate(a.getDate()+6);return fmt(iso(a))+' — '+fmt(iso(b))}
 function weekTasks(){const n=curStage();const list=tasksOf(n).filter(x=>!closed(x.id));const w=list.filter(x=>ts(x.id).st==='work'||ts(x.id).st==='redo');const rest=list.filter(x=>!w.includes(x));return [...w,...rest].slice(0,5)}
 function weekCard(){const L=weekTasks().slice(0,3);if(!L.length)return '';
- return `<section class="card wkc" aria-labelledby="wkh"><div class="row"><h3 class="sp" id="wkh">На этой неделе</h3><span class="gsum">${pl(L.length,'задача','задачи','задач')}</span></div><ul class="wkl">${L.map(x=>{const t=ts(x.id),n=x.steps.length,i=t.steps.findIndex((v,k)=>k<n&&!v),all=n&&(i<0||i>=n),hid='task-'+x.id.replace('.','-'),late=x.due<TODAY;
+ return `<section class="card wkc" aria-labelledby="wkh"><div class="row"><h3 class="sp" id="wkh">На этой неделе</h3><span class="gsum">${pl(L.length,'задача','задачи','задач')}</span></div><ul class="wkl">${L.map((x,k)=>{const wi=L.slice(0,k).filter(y=>!(y.course||!y.steps.length)).length,t=ts(x.id),n=x.steps.length,i=t.steps.findIndex((v,k)=>k<n&&!v),all=n&&(i<0||i>=n),hid='task-'+x.id.replace('.','-'),late=x.due<TODAY;
   const sub=x.course||!n?'Пройди курс и загрузи сертификат':all?'Все шаги готовы — покажи ассистенту':`<span>Шаг ${i+1} из ${n}:</span> <span>${esc(x.steps[i][0])}</span>`;
   const ctl=x.course||!n?`<button class="upb sm" data-upl="${hid}" aria-label="Загрузить результат: ${esc(x.title)}">${I.up||''}Загрузить</button>`:`<label class="chk" title="${all?'Шаги готовы':'Отметить шаг'}"><input type="checkbox" data-wstep="${x.id}" ${all?'checked disabled':''} aria-label="${all?'Все шаги готовы':'Шаг '+(i+1)+' выполнен: '+esc(x.steps[i][0])}"><span>${I.check}</span></label>`;
-  return `<li class="${all?'dn':''}">${x.course||!n?`<span class="wico" aria-hidden="true">${tIco(x,28)}</span>`:ctl}<button class="wbody" data-go="${hid}"><b>${esc(x.title)}</b><small>${sub}</small><small class="${late?'late':''}">${late?'просрочено · ':'до '}${fmt(x.due)}${x.key?' · обязательная':''}</small></button>${x.course||!n?ctl:''}</li>`}).join('')}</ul><p class="gsum" style="margin:6px 0 0">Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.</p></section>`}
+  return `<li class="${all?'dn':''}">${x.course||!n?`<span class="wico" aria-hidden="true">${tIco(x,28)}</span>`:ctl}<button class="wbody" data-go="${hid}">${C.art.week&&C.art.week[wi%C.art.week.length]&&!(x.course||!n)?`<img class="wdeco" src="${IMG(C.art.week[wi%C.art.week.length])}" alt="" aria-hidden="true" decoding="async">`:''}<b>${esc(x.title)}</b><small>${sub}</small><small class="${late?'late':''}">${late?'просрочено · ':'до '}${fmt(x.due)}${x.key?' · обязательная':''}</small></button>${x.course||!n?ctl:''}</li>`}).join('')}</ul><p class="gsum" style="margin:6px 0 0">Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.</p></section>`}
 function schedule(){const c=curStage(),p=planStage();if(c===p)return{t:'В графике',c:'p-done'};if(c<p)return{t:'Отстаю на этап',c:'p-redo'};return{t:'Впереди графика',c:'p-done'}}
 
 /* ---------- pieces ---------- */
@@ -954,9 +965,9 @@ function home(){const n=curStage(),st=STAGES[n-1],sc=schedule();
  const hint=cur?(late?`«${cur.title}» просрочена с ${fmt(cur.due)} — это около ${cur.h} ч. Закрой её первой, потом будет легче держать ритм.`:`На этой неделе главное — «${cur.title}», около ${cur.h} ч.${need?` До итогов этапа (${fmt(st.to)}) ${pl(need,'обязательная задача','обязательные задачи','обязательных задач')}.`:''}`):open.length?`Обязательное в этапе «${st.city}» сделано. Можно подвести итоги или доделать остальное.`:`Все задачи этапа «${st.city}» готовы — пора подводить итоги.`;
  const stt=sc.t==='В графике'?'в графике':sc.t==='Отстаю на этап'?'отстаю на этап':'впереди графика';
  return [top('<span class="brandt"><img src="'+LOGO+'" alt=""><span class="wmw"><b class="wm">Path<span>Finder</span></b><small class="slog">От идеи к результату</small></span></span><span class="deskt">Главная</span>',0),`
- <p class="hello">${hello()}</p>
+ <p class="hello">${hello()}</p>${C.art.scene?'<div class="scene" aria-hidden="true"></div>':''}
  <div class="hgrid"><div class="hc1">
- <section class="gc hero" aria-label="Цель"><div class="ghero">${routeDone()&&C.art.finish?`<img class="gowl" src="${IMG(C.art.finish)}" alt="" aria-hidden="true" decoding="async">`:OWL&&OWL.hint?`<img class="gowl" src="${IMG(OWL.hint)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="gmain"><div class="gtop"><div><div class="eyb">Цель</div><h2>${GOAL}</h2><div class="gline">Этап ${n} из ${STAGES.length} · до конца ${RM[+C.finish.date.slice(5,7)-1]} ${C.finish.date.slice(0,4)}</div></div><div class="gright">${routeDone()&&sealSrc()?sealTag():`<div class="gpct" aria-label="Пройдено ${gpct()}% пути">${gpct()}%</div><span class="gbadge ${sc.c==='p-redo'?'late':''}">${stt}</span>`}</div></div></div></div><div class="gbub"><p>${esc(hint)}</p>${cur?`<button class="lnk small" data-seen data-go="task-${cur.id.replace('.','-')}">Открыть задачу <span aria-hidden="true">→</span></button>`:`<button class="lnk small" data-chat>Спросить ассистента <span aria-hidden="true">→</span></button>`}</div>${mlineG()}</section>
+ <section class="gc hero ${C.art.perch&&!routeDone()?'hasperch':''}" aria-label="Цель">${C.art.perch&&!routeDone()?`<img class="perch" src="${IMG(C.art.perch)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="ghero">${routeDone()&&C.art.finish?`<img class="gowl" src="${IMG(C.art.finish)}" alt="" aria-hidden="true" decoding="async">`:OWL&&OWL.hint&&!C.art.perch?`<img class="gowl" src="${IMG(OWL.hint)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="gmain"><div class="gtop"><div><div class="eyb">Цель</div><h2>${GOAL}</h2><div class="gline">Этап ${n} из ${STAGES.length} · до конца ${RM[+C.finish.date.slice(5,7)-1]} ${C.finish.date.slice(0,4)}</div></div><div class="gright">${routeDone()&&sealSrc()?sealTag():`<div class="gpct" aria-label="Пройдено ${gpct()}% пути">${gpct()}%</div><span class="gbadge ${sc.c==='p-redo'?'late':''}">${stt}</span>`}</div></div></div></div><div class="gbub"><p>${esc(hint)}</p>${cur?`<button class="lnk small" data-seen data-go="task-${cur.id.replace('.','-')}">Открыть задачу <span aria-hidden="true">→</span></button>`:`<button class="lnk small" data-chat>Спросить ассистента <span aria-hidden="true">→</span></button>`}</div>${mlineG()}</section>
  <section class="fcard" aria-label="Сейчас"><div class="ey"><span class="eyb">Сейчас · этап ${n} из ${STAGES.length}</span><span class="mono">${fmt(st.from)} — ${fmt(st.to)}</span></div><div class="fhd"><h2>${st.city}</h2>${stArt(n,'fst')}</div>
  <div class="fbar" role="progressbar" aria-label="Задачи этапа" aria-valuenow="${dn}" aria-valuemax="${mine.length}"><i style="width:${mine.length?dn/mine.length*100:0}%"></i></div>
  <div class="mono" style="color:var(--ink2)">${dn} из ${mine.length} задач · ${wl?pl(wl,'неделя','недели','недель')+' до итогов':'итоги на этой неделе'}</div>
