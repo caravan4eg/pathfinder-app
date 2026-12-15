@@ -1,6 +1,6 @@
 /* PathFinder · пакет темы «Акварель»: мягкая акварель, шалфей и беж, пейзаж в шапке Главной, сова на карточке цели.
    Тема отвечает только за внешний вид; логика в index.html, содержание в пакете курса. Формат: Комплект v3, «Формат пакета темы».
-   Картинки темы лежат в themes/watercolor/. Пока не готовы свои рисунки для пустых экранов, берутся общие из img/. */
+   Картинки темы лежат в themes/watercolor/. Печать финиша общая, из img/. */
 (window.PF_THEMES=window.PF_THEMES||{}).watercolor={
  id:'watercolor', version:1,
  name:{ru:'Акварель',en:'Watercolour',fr:'Aquarelle'},
@@ -24,13 +24,14 @@
  /* картинки: имя файла в img/ (без .webp) или полный путь */
  art:{
   logo:'themes/watercolor/logo.webp',
-  scene:['themes/watercolor/landscape.webp','themes/watercolor/landscape.webp'],
+  scene:['themes/watercolor/landscape.webp','themes/watercolor/landscape-night.webp'],
   perch:'themes/watercolor/owl-perch.webp',
-  route:'map', cal:'calendar', tip:'themes/watercolor/owl-face.webp',
-  note:'journal', port:'portfolio', bag:'backpack', search:'search', files:'files', contacts:'contacts', glossary:'glossary',
-  owl:{face:'themes/watercolor/owl-face.webp',hint:'themes/watercolor/owl-perch.webp',think:'themes/watercolor/owl-face.webp',chat:'themes/watercolor/owl-face.webp'},
+  route:'themes/watercolor/map.webp', cal:'themes/watercolor/calendar.webp', tip:'themes/watercolor/owl-tip.webp',
+  note:'themes/watercolor/journal.webp', port:'themes/watercolor/portfolio.webp', bag:'themes/watercolor/backpack.webp', search:'themes/watercolor/search.webp', files:'themes/watercolor/files.webp', contacts:'themes/watercolor/contacts.webp', glossary:'themes/watercolor/glossary.webp',
+  owl:{face:'themes/watercolor/owl-face.webp',hint:'themes/watercolor/owl-wave.webp',think:'themes/watercolor/owl-think.webp',chat:'themes/watercolor/owl-lantern.webp'},
   seal:{ru:'seal-ru',en:'seal-en',fr:'seal-fr'},
-  finish:'finish'
+  finish:'themes/watercolor/finish.webp',
+  week:['themes/watercolor/icon-feather.webp','themes/watercolor/icon-pin.webp','themes/watercolor/icon-scroll.webp']
  },
  /* своё оформление поверх общего: только вид, без логики */
  css:`
@@ -42,7 +43,7 @@
  .fcard{border-left-width:1px}
  .btn{border-radius:12px}
  .scene{filter:saturate(.95)}
- :root[data-pf-dark="1"] .scene{filter:brightness(.42) saturate(.7) contrast(1.05)}
+ :root[data-pf-dark="1"] .scene{filter:brightness(.8) saturate(.9)}
  :root[data-pf-dark="1"] .gc .perch{filter:brightness(.88)}
  `
 };

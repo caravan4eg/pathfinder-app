@@ -578,6 +578,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .gc.hasperch{position:relative;margin-top:64px;overflow:visible}
 .gc .perch{position:absolute;right:16px;top:-104px;height:118px;width:auto;pointer-events:none;z-index:2}
 .gc.hasperch .gtop{padding-right:70px}
+.wkc .wbody{position:relative}.wkc .wdeco{float:right;width:40px;height:40px;object-fit:contain;margin:0 0 4px 10px;opacity:.95}
 @media (min-width:960px){.scene{height:300px;margin:-8px -40px -176px;background-position:center 42%}.hgrid>div>.gc.hasperch,.gc.hasperch{margin-top:0}.gc .perch{height:150px;top:-136px;right:28px}.gc.hasperch .gtop{padding-right:96px}}
 @media (min-width:960px){.top .brandt{display:none}.deskt{display:inline}.hello{display:none}}
 
@@ -858,10 +859,10 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.get
 function weekRange(){const d=new Date(today);const day=d.getDay()||7;const a=new Date(d);a.setDate(d.getDate()-day+1);const b=new Date(a);b.setDate(a.getDate()+6);return fmt(iso(a))+' — '+fmt(iso(b))}
 function weekTasks(){const n=curStage();const list=tasksOf(n).filter(x=>!closed(x.id));const w=list.filter(x=>ts(x.id).st==='work'||ts(x.id).st==='redo');const rest=list.filter(x=>!w.includes(x));return [...w,...rest].slice(0,5)}
 function weekCard(){const L=weekTasks().slice(0,3);if(!L.length)return '';
- return `<section class="card wkc" aria-labelledby="wkh"><div class="row"><h3 class="sp" id="wkh">На этой неделе</h3><span class="gsum">${pl(L.length,'задача','задачи','задач')}</span></div><ul class="wkl">${L.map(x=>{const t=ts(x.id),n=x.steps.length,i=t.steps.findIndex((v,k)=>k<n&&!v),all=n&&(i<0||i>=n),hid='task-'+x.id.replace('.','-'),late=x.due<TODAY;
+ return `<section class="card wkc" aria-labelledby="wkh"><div class="row"><h3 class="sp" id="wkh">На этой неделе</h3><span class="gsum">${pl(L.length,'задача','задачи','задач')}</span></div><ul class="wkl">${L.map((x,k)=>{const wi=L.slice(0,k).filter(y=>!(y.course||!y.steps.length)).length,t=ts(x.id),n=x.steps.length,i=t.steps.findIndex((v,k)=>k<n&&!v),all=n&&(i<0||i>=n),hid='task-'+x.id.replace('.','-'),late=x.due<TODAY;
   const sub=x.course||!n?'Пройди курс и загрузи сертификат':all?'Все шаги готовы — покажи ассистенту':`<span>Шаг ${i+1} из ${n}:</span> <span>${esc(x.steps[i][0])}</span>`;
   const ctl=x.course||!n?`<button class="upb sm" data-upl="${hid}" aria-label="Загрузить результат: ${esc(x.title)}">${I.up||''}Загрузить</button>`:`<label class="chk" title="${all?'Шаги готовы':'Отметить шаг'}"><input type="checkbox" data-wstep="${x.id}" ${all?'checked disabled':''} aria-label="${all?'Все шаги готовы':'Шаг '+(i+1)+' выполнен: '+esc(x.steps[i][0])}"><span>${I.check}</span></label>`;
-  return `<li class="${all?'dn':''}">${x.course||!n?`<span class="wico" aria-hidden="true">${tIco(x,28)}</span>`:ctl}<button class="wbody" data-go="${hid}"><b>${esc(x.title)}</b><small>${sub}</small><small class="${late?'late':''}">${late?'просрочено · ':'до '}${fmt(x.due)}${x.key?' · обязательная':''}</small></button>${x.course||!n?ctl:''}</li>`}).join('')}</ul><p class="gsum" style="margin:6px 0 0">Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.</p></section>`}
+  return `<li class="${all?'dn':''}">${x.course||!n?`<span class="wico" aria-hidden="true">${tIco(x,28)}</span>`:ctl}<button class="wbody" data-go="${hid}">${C.art.week&&C.art.week[wi%C.art.week.length]&&!(x.course||!n)?`<img class="wdeco" src="${IMG(C.art.week[wi%C.art.week.length])}" alt="" aria-hidden="true" decoding="async">`:''}<b>${esc(x.title)}</b><small>${sub}</small><small class="${late?'late':''}">${late?'просрочено · ':'до '}${fmt(x.due)}${x.key?' · обязательная':''}</small></button>${x.course||!n?ctl:''}</li>`}).join('')}</ul><p class="gsum" style="margin:6px 0 0">Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.</p></section>`}
 function schedule(){const c=curStage(),p=planStage();if(c===p)return{t:'В графике',c:'p-done'};if(c<p)return{t:'Отстаю на этап',c:'p-redo'};return{t:'Впереди графика',c:'p-done'}}
 
 /* ---------- pieces ---------- */
