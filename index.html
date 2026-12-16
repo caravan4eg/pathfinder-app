@@ -574,6 +574,10 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 /* слоты темы: пейзаж в шапке Главной (art.scene) и сова на карточке цели (art.perch) */
 .scene{height:210px;margin:-34px -16px -112px;background:var(--scene-l) center 38%/cover no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 52%,transparent 96%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 52%,transparent 96%);pointer-events:none}
 :root[data-pf-dark="1"] .scene{background-image:var(--scene-d)}
+/* слот темы art.now: иллюстрация справа в карточке «Сейчас» */
+.fcard.hasnow{position:relative;overflow:hidden}.fcard.hasnow>*:not(.fnow){position:relative;z-index:1}
+.fnow{position:absolute;top:0;right:0;bottom:0;width:58%;background:var(--now-l) center/cover no-repeat;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 45%);mask-image:linear-gradient(to right,transparent 0,#000 45%);pointer-events:none;opacity:.9}
+:root[data-pf-dark="1"] .fnow{background-image:var(--now-d)}
 .scene+.hgrid .gc.hero,.scene+.hgrid .fcard,.hello{position:relative;z-index:1}
 .gc.hasperch{position:relative;margin-top:64px;overflow:visible}
 .gc .perch{position:absolute;right:16px;top:-104px;height:118px;width:auto;pointer-events:none;z-index:2}
@@ -755,18 +759,22 @@ button.jr:hover .sp b{color:var(--acc)}
   <a href="#profile" data-n="profile"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.6 20.6c1.2-3.6 4-5.6 7.4-5.6s6.2 2 7.4 5.6"/></svg>Профиль</a>
 </nav>
 <script src="course.js"></script>
-<script src="themes/watercolor.js"></script><script src="themes/neon.js"></script><script src="themes/fieldbook.js"></script>
+<script src="themes/watercolor.js"></script><script src="themes/summit.js"></script><script src="themes/neon.js"></script><script src="themes/fieldbook.js"></script>
 <script>/* тема оформления: пакет из themes/, выбор пользователя в localStorage pf-look и в db pf_prefs */
 (function(){const T=window.PF_THEMES||{};let id='watercolor';try{id=localStorage.getItem('pf-look')||'watercolor'}catch(e){}if(!T[id])id='watercolor';const th=T[id]||{};window.PF_THEME=th;window.PF_LOOK=id;window.__pfTheme&&window.__pfTheme();
  const C=window.PF_COURSE;C.art=Object.assign({},th.art||{},C.art||{});
+ /* пары картинок [светлая, тёмная] для logo и позы совы: в разметке светлая, в тёмном режиме подменяется */
+ const DK={},LT={},pr=v=>{if(Array.isArray(v)){DK[v[0]]=v[1];LT[v[1]]=v[0];return v[0]}return v};C.art.logo=pr(C.art.logo);if(C.art.owl){C.art.owl=Object.assign({},C.art.owl);for(const k in C.art.owl)C.art.owl[k]=pr(C.art.owl[k])}
+ const isD=()=>document.documentElement.getAttribute('data-pf-dark')==='1';window.pfArt=x=>isD()&&DK[x]||x;
+ if(Object.keys(DK).length)new MutationObserver(()=>{const d=isD(),M=d?DK:LT;document.querySelectorAll('img').forEach(i=>{const a=i.getAttribute('src');if(M[a])i.setAttribute('src',M[a])});document.querySelectorAll('link[rel=icon]').forEach(x=>{const a=x.getAttribute('href');if(M[a])x.setAttribute('href',M[a])})}).observe(document.documentElement,{attributes:true,attributeFilter:['data-pf-dark']});
  let css=':root{';for(const [k,v] of Object.entries(th.colors||{}))css+=`--${k}:light-dark(${v[0]},${v[1]});`;
  const f=th.fonts||{},sh=th.shape||{},tx=th.texture||{},op=tx.opacity||[0,0];
  css+=`--font-head:${f.head||'Georgia,serif'};--font-body:${f.body||'system-ui,sans-serif'};--font-hand:${f.hand||f.body||'cursive'};--r-card:${sh.card||'14px'};--r-sheet:${sh.sheet||'18px'};--r-ctl:${sh.control||'10px'};--shadow-card:${sh.shadow||'none'};--texture:${tx.image||'none'};--texture-size:${tx.size||'auto'};--texture-op:${op[0]};--texture-op-d:${op[1]};`;
- const sc=C.art.scene,sp=x=>/[\/.]/.test(x)?x:'img/'+x+'.webp';if(sc){const [sl,sd]=Array.isArray(sc)?sc:[sc,sc];css+=`--scene-l:url("${sp(sl)}");--scene-d:url("${sp(sd||sl)}");`}
+ const sp=x=>/[\/.]/.test(x)?x:'img/'+x+'.webp';for(const k of ['scene','now']){const sc=C.art[k];if(sc){const [sl,sd]=Array.isArray(sc)?sc:[sc,sc];css+=`--${k}-l:url("${sp(sl)}");--${k}-d:url("${sp(sd||sl)}");`}}
  css+='}'+(th.css||'');
  const st=document.createElement('style');st.id='pf-theme';st.textContent=css;document.head.appendChild(st);
  if(f.url){const l=document.createElement('link');l.rel='stylesheet';l.href=f.url;document.head.appendChild(l)}
- const logo=C.art.logo||'icon.svg';document.querySelectorAll('link[rel=icon]').forEach(x=>x.href=logo);document.querySelectorAll('.brand img').forEach(x=>x.src=logo);
+ const logo=window.pfArt(C.art.logo||'icon.svg');document.querySelectorAll('link[rel=icon]').forEach(x=>x.href=logo);document.querySelectorAll('.brand img').forEach(x=>x.src=logo);
  document.documentElement.dataset.look=id})()</script>
 <script src="course.fr.js"></script><script src="course.en.js"></script>
 <script src="i18n.js"></script>
@@ -774,7 +782,7 @@ button.jr:hover .sp b{color:var(--acc)}
 {
 /* ---------- курс: всё содержание берётся из пакета course.js ---------- */
 const C=window.PF_COURSE;
-const IMG=x=>!x?'':/[\/.]/.test(x)?x:'img/'+x+'.webp',LOGO=(C.art&&C.art.logo)||'icon.svg';
+const IMG=x=>!x?'':window.pfArt(/[\/.]/.test(x)?x:'img/'+x+'.webp'),LOGO0=(C.art&&C.art.logo)||'icon.svg';
 const GOAL=C.goal,STAGES=C.stages,HARD=C.hard,WEEKH=C.weekh,M=C.mats,T=C.tasks;
 /* данные этапов 4–9, материалы и демо из data.js */
 const X=C.extra||{};
@@ -954,7 +962,7 @@ function bagTiles(){const docs=S.items.filter(i=>i.tab==='docs'),port=docs.filte
  const T=[['road','В дорогу',nmat+' '+pl0(nmat,'материал','материала','материалов'),A.bag],['docs','Документы',docs.length+' '+pl0(docs.length,'документ','документа','документов'),A.files],['port','Портфолио',port?port+' в портфолио':'пока пусто',A.port],['nb','Блокнот',nn+' '+pl0(nn,'запись','записи','записей'),A.note]];
  return `<section class="bagt" aria-label="Рюкзак"><div class="row"><h3 class="sp">Рюкзак</h3><button class="lnk small" data-go="backpack">Открыть${I.chev}</button></div><div class="bgrid">${T.map(([k,t,c,img],x)=>`<button class="btile bt${x}" data-bpgo="${k}">${img?`<img src="${IMG(img)}" alt="" aria-hidden="true" decoding="async">`:''}<span><b>${t}</b><small>${c}</small></span></button>`).join('')}</div></section>`}
 const pl0=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
-const mlineG=()=>{const cs=curStage();return `<button class="mline lab gml" data-go="route" aria-label="Маршрут: этап ${cs} из ${STAGES.length}, ${STAGES[cs-1].city}. Открыть">${STAGES.map((s,i)=>{const ss=stStatus(s.n);return `${i?`<i class="${ss!=='ahead'?'g':''}"></i>`:''}<b class="${ss==='done'?'g':ss==='now'?'now':''} dn ${i===8?'last':''}">${ss==='done'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${i===8&&ss!=='done'?FLAG8:''}${ss==='now'?`<img class="mcomp" src="${LOGO}" alt="">`:''}${ss!=='done'&&ss!=='now'&&i!==8?`<em>${s.n}</em>`:''}${s.n===cs?`<span aria-hidden="true">${s.n}. ${SHORT[i]}</span>`:i===8?'<span aria-hidden="true">Контракт</span>':''}</b>`}).join('')}</button>`};
+const mlineG=()=>{const cs=curStage();return `<button class="mline lab gml" data-go="route" aria-label="Маршрут: этап ${cs} из ${STAGES.length}, ${STAGES[cs-1].city}. Открыть">${STAGES.map((s,i)=>{const ss=stStatus(s.n);return `${i?`<i class="${ss!=='ahead'?'g':''}"></i>`:''}<b class="${ss==='done'?'g':ss==='now'?'now':''} dn ${i===8?'last':''}">${ss==='done'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${i===8&&ss!=='done'?FLAG8:''}${ss==='now'?`<img class="mcomp" src="${window.pfArt(LOGO0)}" alt="">`:''}${ss!=='done'&&ss!=='now'&&i!==8?`<em>${s.n}</em>`:''}${s.n===cs?`<span aria-hidden="true">${s.n}. ${SHORT[i]}</span>`:i===8?'<span aria-hidden="true">Контракт</span>':''}</b>`}).join('')}</button>`};
 function home(){const n=curStage(),st=STAGES[n-1],sc=schedule();
  const own=tasksOf(n),open=own.filter(x=>!closed(x.id)),act=open.filter(x=>['work','redo','sent'].includes(ts(x.id).st)),od=open.filter(x=>x.due<TODAY&&ts(x.id).st!=='sent');
  const cur=[...od,...act,...open.filter(x=>!act.includes(x))].find(x=>ts(x.id).st!=='sent')||open[0];
@@ -963,11 +971,11 @@ function home(){const n=curStage(),st=STAGES[n-1],sc=schedule();
  const late=cur&&cur.due<TODAY;
  const hint=cur?(late?`«${cur.title}» просрочена с ${fmt(cur.due)} — это около ${cur.h} ч. Закрой её первой, потом будет легче держать ритм.`:`На этой неделе главное — «${cur.title}», около ${cur.h} ч.${need?` До итогов этапа (${fmt(st.to)}) ${pl(need,'обязательная задача','обязательные задачи','обязательных задач')}.`:''}`):open.length?`Обязательное в этапе «${st.city}» сделано. Можно подвести итоги или доделать остальное.`:`Все задачи этапа «${st.city}» готовы — пора подводить итоги.`;
  const stt=sc.t==='В графике'?'в графике':sc.t==='Отстаю на этап'?'отстаю на этап':'впереди графика';
- return [top('<span class="brandt"><img src="'+LOGO+'" alt=""><span class="wmw"><b class="wm">Path<span>Finder</span></b><small class="slog">От идеи к результату</small></span></span><span class="deskt">Главная</span>',0),`
+ return [top('<span class="brandt"><img src="'+window.pfArt(LOGO0)+'" alt=""><span class="wmw"><b class="wm">Path<span>Finder</span></b><small class="slog">От идеи к результату</small></span></span><span class="deskt">Главная</span>',0),`
  <p class="hello">${hello()}</p>${C.art.scene?'<div class="scene" aria-hidden="true"></div>':''}
  <div class="hgrid"><div class="hc1">
- <section class="gc hero ${C.art.perch&&!routeDone()?'hasperch':''}" aria-label="Цель">${C.art.perch&&!routeDone()?`<img class="perch" src="${IMG(C.art.perch)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="ghero">${routeDone()&&C.art.finish?`<img class="gowl" src="${IMG(C.art.finish)}" alt="" aria-hidden="true" decoding="async">`:OWL&&OWL.hint&&!C.art.perch?`<img class="gowl" src="${IMG(OWL.hint)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="gmain"><div class="gtop"><div><div class="eyb">Цель</div><h2>${GOAL}</h2><div class="gline">Этап ${n} из ${STAGES.length} · до конца ${RM[+C.finish.date.slice(5,7)-1]} ${C.finish.date.slice(0,4)}</div></div><div class="gright">${routeDone()&&sealSrc()?sealTag():`<div class="gpct" aria-label="Пройдено ${gpct()}% пути">${gpct()}%</div><span class="gbadge ${sc.c==='p-redo'?'late':''}">${stt}</span>`}</div></div></div></div><div class="gbub"><p>${esc(hint)}</p>${cur?`<button class="lnk small" data-seen data-go="task-${cur.id.replace('.','-')}">Открыть задачу <span aria-hidden="true">→</span></button>`:`<button class="lnk small" data-chat>Спросить ассистента <span aria-hidden="true">→</span></button>`}</div>${mlineG()}</section>
- <section class="fcard" aria-label="Сейчас"><div class="ey"><span class="eyb">Сейчас · этап ${n} из ${STAGES.length}</span><span class="mono">${fmt(st.from)} — ${fmt(st.to)}</span></div><div class="fhd"><h2>${st.city}</h2>${stArt(n,'fst')}</div>
+ <section class="gc hero ${C.art.perch&&!routeDone()?'hasperch':''}" aria-label="Цель">${C.art.perch&&!routeDone()?`<img class="perch" src="${IMG(C.art.perch)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="ghero">${routeDone()&&C.art.finish?`<img class="gowl" src="${IMG(C.art.finish)}" alt="" aria-hidden="true" decoding="async">`:OWL&&OWL.hint&&!C.art.perch?`<img class="gowl" src="${IMG(OWL.hint)}" alt="" aria-hidden="true" decoding="async">`:''}<div class="gmain"><div class="gtop"><div><div class="eyb">Цель</div><h2>${GOAL}</h2><div class="gline">Этап ${n} из ${STAGES.length} · до конца ${RM[+C.finish.date.slice(5,7)-1]} ${C.finish.date.slice(0,4)}</div></div><div class="gright">${routeDone()&&sealSrc()?sealTag():`<div class="gpct" style="--p:${gpct()}" aria-label="Пройдено ${gpct()}% пути">${gpct()}%</div><span class="gbadge ${sc.c==='p-redo'?'late':''}">${stt}</span>`}</div></div></div></div><div class="gbub"><p>${esc(hint)}</p>${cur?`<button class="lnk small" data-seen data-go="task-${cur.id.replace('.','-')}">Открыть задачу <span aria-hidden="true">→</span></button>`:`<button class="lnk small" data-chat>Спросить ассистента <span aria-hidden="true">→</span></button>`}</div>${mlineG()}</section>
+ <section class="fcard ${C.art.now?'hasnow':''}" aria-label="Сейчас">${C.art.now?'<div class="fnow" aria-hidden="true"></div>':''}<div class="ey"><span class="eyb">Сейчас · этап ${n} из ${STAGES.length}</span><span class="mono">${fmt(st.from)} — ${fmt(st.to)}</span></div><div class="fhd"><h2>${st.city}</h2>${stArt(n,'fst')}</div>
  <div class="fbar" role="progressbar" aria-label="Задачи этапа" aria-valuenow="${dn}" aria-valuemax="${mine.length}"><i style="width:${mine.length?dn/mine.length*100:0}%"></i></div>
  <div class="mono" style="color:var(--ink2)">${dn} из ${mine.length} задач · ${wl?pl(wl,'неделя','недели','недель')+' до итогов':'итоги на этой неделе'}</div>
  ${cur?`<div class="fnext"><div><div class="small muted">Следующая задача${cur.key?' · обязательная':''}</div><div class="fnt"><b>${esc(cur.title)}</b>${late?`<span class="lbadge">просрочено · ${fmt(cur.due)}</span>`:`<span class="mono" style="color:var(--ink2)">до ${fmt(cur.due)}</span>`}</div></div><button class="btn pillb" data-go="task-${cur.id.replace('.','-')}">Продолжить</button></div>`:`<div class="fnext"><div><b>Задачи этапа выполнены</b></div><button class="btn" data-review="${n}">Подвести итоги</button></div>`}</section>
