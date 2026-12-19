@@ -1,0 +1,12 @@
+{
+  "name": "pathfinder-cloud",
+  "private": true,
+  "description": "Сборка cloud/firebase.js: Firebase Auth + Firestore для PathFinder",
+  "scripts": {
+    "build": "esbuild src.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=../../cloud/firebase.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "firebase": "^13.5.1"
+  }
+}
