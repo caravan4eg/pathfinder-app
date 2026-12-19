@@ -25,6 +25,44 @@ const DAYS1={ru:['П','В','С','Ч','П','С','В'],en:['M','T','W','T','F','S'
 
 /* ---------- whole sentences ---------- */
 const EX={
+'Определение и пример':['Definition and example','Définition et exemple'],
+'Всё твоё на шести полках. Новое кладётся кнопкой «+», а что и когда ты сделала, видно в Журнале на Маршруте.':['Everything of yours on six shelves. Add new things with “+”; what you did and when is in the Log on the Route.','Tout ce qui est à toi, sur six étagères. Ajoute avec « + » ; ce que tu as fait et quand se trouve dans le Journal du Parcours.'],
+'Всё твоё на шести полках':['Everything of yours on six shelves','Tout ce qui est à toi, sur six étagères'],
+'что дал курс и твои находки':['from the course, plus your finds','fourni par le cours et tes trouvailles'],
+'сданное, сертификаты, CV':['submitted work, certificates, CV','travaux rendus, certificats, CV'],
+'отобрано для работодателя':['picked for employers','choisi pour les employeurs'],
+'пока пусто':['empty for now','vide pour l’instant'],
+'термины EN · FR · RU':['terms EN · FR · RU','termes EN · FR · RU'],
+'заметки, вопросы, идеи':['notes, questions, ideas','notes, questions, idées'],
+'люди и следующий шаг':['people and the next step','personnes et prochaine étape'],
+'Недавнее':['Recent','Récent'],
+'+ Новый термин':['+ New term','+ Nouveau terme'],
+'+ Новая заметка':['+ New note','+ Nouvelle note'],
+'+ Новый контакт':['+ New contact','+ Nouveau contact'],
+'Мои термины':['My terms','Mes termes'],
+'Такого термина нет. Добавь его кнопкой «+».':['No such term. Add it with “+”.','Ce terme n’existe pas. Ajoute-le avec « + ».'],
+'Найти термин: EN, FR или RU':['Find a term: EN, FR or RU','Chercher un terme : EN, FR ou RU'],
+'Найти термин':['Find a term','Chercher un terme'],
+'Найти на полке…':['Search this shelf…','Chercher sur l’étagère…'],
+'Найти на полке':['Search this shelf','Chercher sur l’étagère'],
+'Отметь в «Моих работах» то, что хочешь показывать. Демо сюда не попадает.':['Mark in “My work” what you want to show. Demo items don’t go here.','Coche dans « Mes travaux » ce que tu veux montrer. La démo n’y va pas.'],
+'Материалов пока нет.':['No materials yet.','Pas encore de supports.'],
+'Зачтённые работы и сертификаты появятся здесь.':['Accepted work and certificates will appear here.','Les travaux validés et les certificats apparaîtront ici.'],
+'Работа лежит в Рюкзаке, на полке «Мои работы».':['Your work is in the Backpack, on the “My work” shelf.','Ton travail est dans le Sac à dos, étagère « Mes travaux ».'],
+'Сохранено в Рюкзаке, на полке «Мои работы». Изменения сохраняются сами.':['Saved in the Backpack, on the “My work” shelf. Changes save automatically.','Enregistré dans le Sac à dos, étagère « Mes travaux ». Les modifications s’enregistrent toutes seules.'],
+'Черновик на полке «Мои работы»':['Draft is on the “My work” shelf','Brouillon sur l’étagère « Mes travaux »'],
+'Записать: термин, вопрос, мысль':['Write down: a term, a question, a thought','Noter : un terme, une question, une idée'],
+'Открытые вопросы:':['Open questions:','Questions ouvertes :'],
+'Новые термины записывай в глоссарий.':['Add new terms to the glossary.','Ajoute les nouveaux termes au glossaire.'],
+'Этапы, задачи, материалы, работы, записи':['Stages, tasks, materials, work, notes','Étapes, tâches, supports, travaux, notes'],
+'Добавить в рюкзак':['Add to backpack','Ajouter au sac à dos'],
+'Что добавить?':['What to add?','Que veux-tu ajouter ?'],
+'Ляжет на полку «Материалы», к своему этапу.':['Goes to the “Materials” shelf, under its stage.','Va sur l’étagère « Supports », avec son étape.'],
+'Положено в «Материалы»':['Added to “Materials”','Ajouté aux « Supports »'],
+'Своя находка':['Your own find','Ta trouvaille'],
+'Ссылка (по желанию)':['Link (optional)','Lien (facultatif)'],
+'Записи':['Notes','Notes'],
+'Работы':['Work','Travaux'],
 'Галочка отмечает следующий шаг задачи. Нажми на задачу, чтобы открыть её.':['The tick marks the task’s next step. Tap a task to open it.','La coche valide l’étape suivante de la tâche. Touche une tâche pour l’ouvrir.'],
 'Пройди курс и загрузи сертификат':['Take the course and upload the certificate','Suis le cours et dépose le certificat'],
 'все шаги готовы — покажи ассистенту':['all steps done — show the assistant','toutes les étapes sont faites — montre-les à l’assistant'],
@@ -129,6 +167,7 @@ const EX={
 
 /* ---------- phrases (inside composed text) ---------- */
 const PH=[
+['Мои работы','My work','Mes travaux'],['Материалы','Materials','Supports'],['ссылка','link','lien'],['находка','find','trouvaille'],['работа','work','travail'],['Записано: ','Saved: ','Noté : '],
 ['Все материалы для твоего пути','All materials for your journey','Tous les supports de ton parcours'],['Поиск в рюкзаке…','Search the backpack…','Rechercher dans le sac…'],['Поиск в рюкзаке','Search the backpack','Rechercher dans le sac'],['Фильтр рюкзака','Backpack filter','Filtre du sac'],['Ничего не нашлось','Nothing found','Aucun résultat'],['Мой рюкзак','My backpack','Mon sac à dos'],
 ['Показать на карте','Show on map','Voir sur la carte'],['Мой маршрут','My route','Mon parcours'],['Моя цель','My goal','Mon objectif'],['к цели','to goal','de l’objectif'],['Текущая задача','Current task','Tâche en cours'],['Ближайшие события','Upcoming events','Prochains événements'],['Все события','All events','Tous les événements'],['Все задачи','All tasks','Toutes les tâches'],['Ближайшие 4 недели свободны','The next 4 weeks are free','Les 4 prochaines semaines sont libres'],
 ['Весь маршрут','Whole route','Tout le parcours'],['текущий этап','current stage','étape en cours'],['пройден','done','terminée'],['материалы','materials','supports'],['Ссылки','Links','Liens'],['Заметки','Notes','Notes'],['Портфолио','Portfolio','Portfolio'],['обязательная','required','obligatoire'],['важно','important','important'],
@@ -177,6 +216,7 @@ const PHRE=PH.map(p=>[new RegExp(`(^|[^${CYR}])${esc(p[0])}(?![${CYR}])`,'g'),p]
 const pl={en:(n,a,b)=>n==1?a:b,fr:(n,a,b)=>n<2?a:b};
 const DT=`\\d{1,2} [A-Za-zéûÀ-ÿ]+\\.?`;
 const P=[
+[/^(\d+) (?:открытый вопрос|открытых вопроса|открытых вопросов)$/g,(m,n)=>[`${n} open ${pl.en(+n,'question','questions')}`,`${n} ${pl.fr(+n,'question ouverte','questions ouvertes')}`]],
 [/Шаг (\d+) из (\d+):/g,(m,a,b)=>[`Step ${a} of ${b}:`,`Étape ${a} sur ${b} :`]],
 [/Сделала шаг — поставь галочку в кружке\. Готово (\d+) из (\d+)\./g,(m,a,b)=>[`Done a step? Tick its circle. Done ${a} of ${b}.`,`Étape faite ? Coche son cercle. Fait ${a} sur ${b}.`]],
 [/^(\d+) (?:задача|задачи|задач)$/g,(m,n)=>[`${n} ${pl.en(+n,'task','tasks')}`,`${n} ${pl.fr(+n,'tâche','tâches')}`]],
