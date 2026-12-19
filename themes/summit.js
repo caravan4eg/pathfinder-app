@@ -115,7 +115,7 @@
  .d-rhero{position:relative;margin:-8px -16px 0;height:190px;overflow:hidden}
  .d-scene{position:absolute;inset:0;background:var(--scene-l) center 40%/cover no-repeat;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)}
  :root[data-pf-dark="1"] .d-scene{background-image:var(--scene-d)}
- .d-rht{position:relative;padding:18px 18px 0}.d-rht h1{font-size:30px;margin:0;text-shadow:0 1px 10px var(--bg)}.d-rht p{display:inline-block;margin:6px 0 0 -10px;padding:4px 10px;border-radius:10px;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .d-rht{position:relative;padding:18px 18px 22px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 85%,transparent) 0%,transparent 100%)}.d-rht h1{font-size:30px;margin:0;text-shadow:0 1px 10px var(--bg)}.d-rht p{margin:4px 0 0;font-size:15px;font-weight:600;text-shadow:0 1px 12px var(--bg),0 0 4px var(--bg)}
  .d-stage{margin-top:-56px!important;position:relative;padding:18px!important}.d-stage h2{font-size:26px;margin:2px 0 6px}
  .d-prow{display:flex;align-items:center;gap:10px;margin-bottom:6px}.d-prow .d-bar{flex:1;height:8px}.d-prow b{font-size:15px}
  .d-chk li button{padding:8px 0;border-bottom:1px solid var(--soft)}.d-chk small{color:var(--ink2);font-size:13px;white-space:nowrap}
