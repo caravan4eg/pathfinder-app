@@ -25,6 +25,22 @@ const DAYS1={ru:['П','В','С','Ч','П','С','В'],en:['M','T','W','T','F','S'
 
 /* ---------- whole sentences ---------- */
 const EX={
+'Новый маршрут':['New route','Nouveau parcours'],
+'Загрузить файл':['Load file','Charger un fichier'],
+'Поправить':['Adjust','Modifier'],
+'Поправить маршрут':['Adjust the route','Modifier le parcours'],
+'Скопировать задание':['Copy the task','Copier la consigne'],
+'Открыть Claude':['Open Claude','Ouvrir Claude'],
+'Что поменять?':['What should change?','Que faut-il changer ?'],
+'Скопируй задание для Claude.':['Copy the task for Claude.','Copie la consigne pour Claude.'],
+'Скопируй задание вместе с маршрутом.':['Copy the task together with the route.','Copie la consigne avec le parcours.'],
+'Открой Claude, вставь задание и ответь на вопросы.':['Open Claude, paste the task and answer its questions.','Ouvre Claude, colle la consigne et réponds à ses questions.'],
+'Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Попроси поправить, если что-то не так.':['Claude, as the owl, asks about your goal, deadline and time, checks what you already know and shows a plan. Ask for changes if something is off.','Claude, en chouette, te pose des questions sur ton objectif, ton échéance et ton temps, vérifie ce que tu sais déjà et propose un plan. Demande des changements si besoin.'],
+'Скопируй его ответ целиком и вставь сюда.':['Copy its whole answer and paste it here.','Copie toute sa réponse et colle-la ici.'],
+'Не удалось загрузить задание, нужна сеть':['Couldn’t load the task, you need a connection','Impossible de charger la consigne, il faut du réseau'],
+'Новый маршрут собирает Claude в разговоре: расспросит о цели и сроке, проверит, что ты уже знаешь, и предложит маршрут. Поправить маршрут можно так же, отметки сохранятся. У каждого маршрута свой прогресс.':['Claude builds a new route in conversation: it asks about your goal and deadline, checks what you already know and proposes a route. You can adjust a route the same way and keep your progress. Each route has its own progress.','Claude construit un nouveau parcours en discutant : il te pose des questions sur ton objectif et ton échéance, vérifie ce que tu sais déjà et propose un parcours. Tu peux modifier un parcours de la même façon sans perdre ta progression. Chaque parcours a sa propre progression.'],
+'Выберите файл .json с маршрутом или вставьте ответ ИИ целиком: лишний текст вокруг маршрута уберётся сам.':['Choose a route .json file or paste the AI’s whole answer: extra text around the route is removed automatically.','Choisis un fichier .json de parcours ou colle toute la réponse de l’IA : le texte autour est retiré automatiquement.'],
+'Например: сдвинуть финиш на месяц, убрать рекламу, добавить английский':['E.g. move the finish by a month, drop ads, add English','Par ex. : décaler l’arrivée d’un mois, retirer la pub, ajouter l’anglais'],
 'Маршруты':['Routes','Parcours'],
 'Загрузить маршрут':['Load a route','Charger un parcours'],
 'Инструкция для ИИ':['Instructions for AI','Instructions pour l’IA'],

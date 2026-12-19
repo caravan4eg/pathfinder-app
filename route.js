@@ -139,22 +139,25 @@ function validate(input){const E=[],W=[];
 /* ---------- хранилище ---------- */
 const idx=()=>{try{return JSON.parse(LS.get('pf-routes'))||[]}catch(e){return []}};
 const get=id=>{try{return JSON.parse(LS.get('pf-route:'+id))}catch(e){return null}};
-function save(r){const s=JSON.stringify(r);LS.set('pf-route:'+r.id,s);const l=idx().filter(x=>x!==r.id);l.push(r.id);LS.set('pf-routes',JSON.stringify(l))}
-function remove(id){LS.del('pf-route:'+id);LS.set('pf-routes',JSON.stringify(idx().filter(x=>x!==id)));if(LS.get('pf-route')===id)LS.del('pf-route')}
+/* save(r) ставит отметку времени _saved и зовёт PF_ROUTE.onSave (синхронизация с аккаунтом); quiet — данные пришли из аккаунта, обратно не отправлять */
+function save(r,quiet){if(!quiet)r._saved=Date.now();const s=JSON.stringify(r);LS.set('pf-route:'+r.id,s);const l=idx().filter(x=>x!==r.id);l.push(r.id);LS.set('pf-routes',JSON.stringify(l));if(!quiet&&window.PF_ROUTE&&PF_ROUTE.onSave)PF_ROUTE.onSave(r);return r}
+function remove(id,quiet){LS.del('pf-route:'+id);LS.set('pf-routes',JSON.stringify(idx().filter(x=>x!==id)));if(LS.get('pf-route')===id)LS.del('pf-route');if(!quiet&&window.PF_ROUTE&&PF_ROUTE.onRemove)PF_ROUTE.onRemove(id)}
 const summary=(r,b)=>({id:r.id,title:r.title,goal:r.goal,stages:(r.stages||[]).length,tasks:(r.tasks||[]).length,langs:[r.lang||'ru'].concat(Object.keys(r.i18n||{}).filter(k=>k!==(r.lang||'ru'))),builtin:!!b,period:r.period&&r.period.label||''});
 function list(){const L=[summary(fromCourse(BUILTIN),1)];idx().forEach(id=>{const r=get(id);if(r)L.push(summary(r))});return L}
 
 /* ---------- выбор маршрута при загрузке страницы ---------- */
-let active=LS.get('pf-route')||BUILTIN.id,stored=null;
-if(active!==BUILTIN.id){stored=get(active);if(!stored){active=BUILTIN.id;LS.del('pf-route')}}
+/* выбранного маршрута может ещё не быть на этом устройстве (выбран на другом): тогда пока открыт пример, а маршрут подтянется из аккаунта */
+let active=LS.get('pf-route')||BUILTIN.id,stored=null,missing=null;
+if(active!==BUILTIN.id){stored=get(active);if(!stored){missing=active;active=BUILTIN.id}}
 if(stored){const c=toCourse(stored);c.fresh=1;
  const L=Object.assign({},stored.learner);
  c.demoState=function(){let p=null;try{p=(JSON.parse(LS.get('pathfinder-v3'))||{}).profile||null}catch(e){}
   return {v:5,tasks:{},read:{},items:[],reviews:{},notes:[],journal:[],profile:p?Object.assign({},p):{name:L.name||'',eng:'',engUrl:'',lang:'RU'}}};
  window.PF_COURSE=c;window.PF_ROUTE_I18N=stored.i18n||{}}
 
-window.PF_ROUTE={active,builtinId:BUILTIN.id,isBuiltin:active===BUILTIN.id,
- parse,validate,fromCourse,toCourse,list,get,save,remove,
+window.PF_ROUTE={active,missing,builtinId:BUILTIN.id,isBuiltin:active===BUILTIN.id,
+ parse,validate,fromCourse,toCourse,list,get,save,remove,ids:idx,
+ wanted:()=>LS.get('pf-route')||BUILTIN.id,has:id=>id===BUILTIN.id||!!get(id),
  builtinFile:()=>fromCourse(BUILTIN,window.PF_COURSE_I18N_BUILTIN),
  file:id=>id===BUILTIN.id?fromCourse(BUILTIN,window.PF_COURSE_I18N_BUILTIN):get(id),
  activate(id){if(id===BUILTIN.id)LS.del('pf-route');else LS.set('pf-route',id)}};
