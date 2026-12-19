@@ -12,7 +12,7 @@ import {
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache,
-  doc, getDoc, setDoc, collection, getDocs, onSnapshot, connectFirestoreEmulator, terminate, clearIndexedDbPersistence
+  doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, connectFirestoreEmulator, terminate, clearIndexedDbPersistence
 } from 'firebase/firestore';
 
 /* коды ошибок Firestore → коды, которые понимает слой синхронизации */
@@ -47,6 +47,7 @@ export function start(config, opts = {}) {
       return {
         get: () => getDoc(ref()).then(wrap, mapErr),
         set: data => setDoc(ref(), data).catch(mapErr),
+        del: () => deleteDoc(ref()).catch(mapErr),
         onSnapshot: (cb, err) => onSnapshot(ref(), s => cb(wrap(s)), err || (() => {}))
       };
     },
@@ -57,6 +58,12 @@ export function start(config, opts = {}) {
         onSnapshot: (cb, err) => onSnapshot(ref(), q => cb({docChanges: () => q.docChanges().map(c => ({type: c.type, doc: wrap(c.doc)}))}), err || (() => {}))
       };
     }
+  };
+  /* общие маршруты: shared/<код> — читает кто угодно по коду, пишет и удаляет только автор (firestore.rules) */
+  const shared = {
+    get: code => getDoc(doc(fs, 'shared/' + code)).then(wrap, mapErr),
+    set: (code, data) => setDoc(doc(fs, 'shared/' + code), Object.assign({}, data, {owner: user.uid})).catch(mapErr),
+    del: code => deleteDoc(doc(fs, 'shared/' + code)).catch(mapErr)
   };
   const who = () => user && {
     uid: user.uid, email: user.email || '', name: user.displayName || '', photo: user.photoURL || '',
@@ -74,6 +81,7 @@ export function start(config, opts = {}) {
     /* cb(user|null) — сразу, как только Firebase узнал, вошёл ли человек */
     onUser(cb) { return onAuthStateChanged(auth, u => { user = u; cb(who()); }); },
     use: async name => name === 'db' ? db : name === 'user' ? me : null,
+    shared,
     async google() {
       const p = new GoogleAuthProvider();
       p.setCustomParameters({prompt: 'select_account'});
