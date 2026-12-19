@@ -1,26 +1,10 @@
 rules_version = '2';
-// PathFinder: каждый человек читает и меняет только свои данные (users/<его uid>/…),
-// общие маршруты shared/<код> читает любой по коду, меняет только автор.
+// PathFinder: каждый человек читает и меняет только свои данные (users/<его uid>/…).
 // Вставить целиком в консоли Firebase: Firestore Database → Rules → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-    // Общие маршруты (ссылка-приглашение): открыть по коду может любой, список кодов не выдаётся.
-    // Создаёт, обновляет и удаляет только автор; маршрут лежит строкой json (до ~900 КБ).
-    match /shared/{code} {
-      allow get: if true;
-      allow create: if request.auth != null
-        && request.resource.data.owner == request.auth.uid
-        && request.resource.data.json is string
-        && request.resource.data.json.size() < 900000;
-      allow update: if request.auth != null
-        && resource.data.owner == request.auth.uid
-        && request.resource.data.owner == request.auth.uid
-        && request.resource.data.json is string
-        && request.resource.data.json.size() < 900000;
-      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
     }
   }
 }

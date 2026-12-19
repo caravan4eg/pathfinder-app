@@ -142,7 +142,7 @@ const get=id=>{try{return JSON.parse(LS.get('pf-route:'+id))}catch(e){return nul
 /* save(r) ставит отметку времени _saved и зовёт PF_ROUTE.onSave (синхронизация с аккаунтом); quiet — данные пришли из аккаунта, обратно не отправлять */
 function save(r,quiet){if(!quiet)r._saved=Date.now();const s=JSON.stringify(r);LS.set('pf-route:'+r.id,s);const l=idx().filter(x=>x!==r.id);l.push(r.id);LS.set('pf-routes',JSON.stringify(l));if(!quiet&&window.PF_ROUTE&&PF_ROUTE.onSave)PF_ROUTE.onSave(r);return r}
 function remove(id,quiet){LS.del('pf-route:'+id);LS.set('pf-routes',JSON.stringify(idx().filter(x=>x!==id)));if(LS.get('pf-route')===id)LS.del('pf-route');if(!quiet&&window.PF_ROUTE&&PF_ROUTE.onRemove)PF_ROUTE.onRemove(id)}
-const summary=(r,b)=>({id:r.id,src:r.src||null,share:r.share||null,title:r.title,goal:r.goal,stages:(r.stages||[]).length,tasks:(r.tasks||[]).length,langs:[r.lang||'ru'].concat(Object.keys(r.i18n||{}).filter(k=>k!==(r.lang||'ru'))),builtin:!!b,period:r.period&&r.period.label||''});
+const summary=(r,b)=>({id:r.id,title:r.title,goal:r.goal,stages:(r.stages||[]).length,tasks:(r.tasks||[]).length,langs:[r.lang||'ru'].concat(Object.keys(r.i18n||{}).filter(k=>k!==(r.lang||'ru'))),builtin:!!b,period:r.period&&r.period.label||''});
 function list(){const L=[summary(fromCourse(BUILTIN),1)];idx().forEach(id=>{const r=get(id);if(r)L.push(summary(r))});return L}
 
 /* ---------- выбор маршрута при загрузке страницы ---------- */
