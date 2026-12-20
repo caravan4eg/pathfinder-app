@@ -1445,8 +1445,8 @@ function routeDownload(id){const r=Object.assign({},PF_ROUTE.file(id));if(!r.id)
 function routeOpen(id){save();flushSync();PF_ROUTE.activate(id);savePref('route',id).catch(()=>{});location.hash='#home';setTimeout(()=>location.reload(),SYNC.on?400:0)}
 /* окно загрузки: в режиме steps — по шагам «задание → Claude → вставить ответ». Ответ проверяется сам, как только он вставлен; зелёная кнопка появляется, только когда маршрут готов к сохранению */
 function routeLoadSheet(o){o=o||{};const st=!!o.steps;
- const body=st?`${o.intro||''}<ol class="rsteps">${o.pre||''}<li id="rstep1"><b>${o.first||'Скопируй задание и открой Claude.'}</b><div class="rbtns" style="margin-top:6px"><button class="btn" id="rgo" disabled>Скопировать задание и открыть Claude</button></div><p class="small muted" style="margin:6px 0 0">Claude откроется в новой вкладке. Вставь туда задание и ответь на вопросы: Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Есть свой план или список тем? Пришли ему: он возьмёт их за основу.</p><div id="rcopyfb"></div></li>
-  <li id="rstep3"><b>Когда Claude пришлёт готовый маршрут, скопируй его ответ целиком, вернись сюда и вставь.</b><div class="rbtns" style="margin-top:6px"><button class="btn sec" id="rpaste" hidden>Вставить ответ Claude</button></div>
+ const body=st?`${o.intro||''}<ol class="rsteps">${o.pre||''}<li id="rstep1"><b>${o.first||'Скопируй задание и открой Claude.'}</b><div class="rbtns" style="margin-top:6px"><button class="btn" id="rgo" disabled>${o.file?(canShareFile()?'Отправить файл в Claude':'Скачать файл и открыть Claude'):'Скопировать задание и открыть Claude'}</button></div>${o.file?`<p class="small muted" style="margin:6px 0 0">${canShareFile()?'Откроется меню «Поделиться»: выбери в нём Claude.':'Файл сохранится в Загрузки, а Claude откроется в новой вкладке. Там нажми «+», приложи этот файл и напиши: «Сделай по заданию из файла».'} В файле задание, твои пожелания и весь маршрут: он слишком большой, чтобы вставлять его текстом.</p><div class="rbtns" style="margin-top:4px;gap:16px">${canShareFile()?'<button class="lnk small" id="rdlf">Скачать файл</button>':''}<a class="lnk small" href="${claudeUrl}" target="_blank" rel="noopener">Открыть Claude</a></div>`:'<p class="small muted" style="margin:6px 0 0">Claude откроется в новой вкладке. Вставь туда задание и ответь на вопросы: Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Есть свой план или список тем? Пришли ему: он возьмёт их за основу.</p>'}<div id="rcopyfb"></div></li>
+  <li id="rstep3"><b>Когда Claude пришлёт готовый маршрут, скачай его файл или скопируй ответ целиком, вернись сюда и загрузи.</b><div class="rbtns" style="margin-top:6px"><button class="btn sec" id="rpick">Выбрать файл от Claude</button><button class="btn sec" id="rpaste" hidden>Вставить ответ Claude</button></div><input type="file" id="rfile" hidden accept=".json,.txt,.md,application/json,text/plain" aria-label="Файл маршрута">
   <textarea class="fld" id="rtext" data-nofocus spellcheck="false" rows="3" placeholder="…или вставь ответ сюда вручную" aria-label="Ответ Claude с маршрутом"></textarea></li></ol>`
  :`${o.intro||'<p class="small" style="margin:0 0 8px">Выберите файл .json с маршрутом или вставьте ответ ИИ целиком: лишний текст вокруг маршрута уберётся сам.</p>'}
  <input type="file" id="rfile" accept=".json,application/json,text/plain" class="fld" aria-label="Файл маршрута">
@@ -1470,13 +1470,18 @@ function routeLoadSheet(o){o=o||{};const st=!!o.steps;
  let tm=0;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>check(),400)});
  ta.addEventListener('paste',()=>setTimeout(()=>check(1),0));
  ta.addEventListener('focus',()=>setTimeout(()=>ta.scrollIntoView({block:'center',behavior:'smooth'}),350));
- const f=w.querySelector('#rfile');if(f)f.onchange=e=>{const x=e.target.files[0];if(!x)return;if(x.size>3e6){msg.innerHTML='<p class="rerr">Файл больше 3 МБ — это не маршрут.</p>';return}x.text().then(t=>{ta.value=t;check(1)})};
+ const f=w.querySelector('#rfile'),pk=w.querySelector('#rpick');if(pk)pk.onclick=()=>f.click();if(f)f.onchange=e=>{const x=e.target.files[0];if(!x)return;if(x.size>3e6){msg.innerHTML='<p class="rerr">Файл больше 3 МБ — это не маршрут.</p>';return}x.text().then(t=>{ta.value=t;check(1)})};
  const p=w.querySelector('#rpaste');if(p&&navigator.clipboard&&navigator.clipboard.readText){p.hidden=false;
   p.onclick=()=>navigator.clipboard.readText().then(t=>{if(!t||!t.trim())return toast('Буфер пуст: сначала скопируй ответ Claude');ta.value=t;check(1)},()=>{ta.focus();toast('Вставь ответ в поле ниже')})}
  if(st){const go=w.querySelector('#rgo'),s1=w.querySelector('#rstep1'),s3=w.querySelector('#rstep3'),fb=w.querySelector('#rcopyfb');let txt=null,went=0;
   taskText().then(t=>{txt=t;go.disabled=false},()=>{go.disabled=false});
-  go.onclick=()=>{if(!txt)return toast('Не удалось загрузить задание, нужна сеть');const t=o.compose?o.compose(txt,w):txt;
-   const done=()=>{went=1;s1.classList.add('done');s3.classList.add('cur')};
+  const done=()=>{went=1;s1.classList.add('done');s3.classList.add('cur')};
+  const mkFile=()=>new File([o.compose(txt,w)],o.file,{type:'text/plain'});
+  const dl=()=>{if(!txt)return toast('Не удалось загрузить задание, нужна сеть');const a=document.createElement('a');a.href=URL.createObjectURL(mkFile());a.download=o.file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Файл сохранён в Загрузки');done()};
+  {const d=w.querySelector('#rdlf');if(d)d.onclick=dl}
+  go.onclick=()=>{if(!txt)return toast('Не удалось загрузить задание, нужна сеть');
+   if(o.file){if(canShareFile()){navigator.share({files:[mkFile()],title:'PathFinder',text:'Сделай по заданию из файла.'}).then(done,e=>{if(e&&e.name!=='AbortError')dl()})}else{dl();window.open(claudeUrl,'_blank','noopener')}return}
+   const t=o.compose?o.compose(txt,w):txt;
    const manual=()=>{fb.innerHTML=`<p class="small" style="margin:8px 0 4px"><b>Не получилось скопировать само.</b> Выдели текст ниже, скопируй и открой Claude.</p><textarea class="fld" readonly rows="3">${esc(t)}</textarea><div class="rbtns" style="margin-top:6px"><a class="btn sec" href="${claudeUrl}" target="_blank" rel="noopener">Открыть Claude</a></div>`;const a=fb.querySelector('textarea');a.focus();a.select();fb.querySelector('a').onclick=done};
    if(!navigator.clipboard||!navigator.clipboard.writeText)return manual();
    navigator.clipboard.writeText(t).then(()=>{toast('Задание скопировано');done()},manual);
@@ -1510,12 +1515,14 @@ function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promi
 /* новый маршрут и правка: задание для Claude → разговор в Claude → ответ вставляется сюда. Позже это сделает сова прямо в приложении */
 let TASKP=null;const taskText=()=>TASKP||(TASKP=fetch('docs/route-for-ai.md').then(r=>{if(!r.ok)throw 0;return r.text()}).catch(e=>{TASKP=null;throw e}));
 const claudeUrl='https://claude.ai/new';
+/* длинный маршрут не доходит до Claude через буфер обмена на телефоне (режется около 20 тыс. знаков): правка уходит файлом */
+const canShareFile=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}))}catch(e){return false}};
 function routeNewSheet(){routeLoadSheet({title:'Новый маршрут',steps:1,first:'Скопируй задание и открой Claude.'})}
 function routeFixSheet(id){const f=Object.assign({},PF_ROUTE.file(id));if(!f.id)return;delete f.i18n;delete f._saved;const bi=id===PF_ROUTE.builtinId;
  routeLoadSheet({title:'Редактировать маршрут',steps:1,
-  intro:`<p class="small" style="margin:0 0 8px">«${esc(f.title)}»${bi?'. Это встроенный пример: изменённый маршрут сохранится отдельной копией со своим прогрессом.':'. Отметки сохранятся у задач, которые останутся.'}</p><p class="small" style="margin:0 0 8px">Правки делает Claude: опиши их, он пришлёт новую версию маршрута, а ты вставишь её сюда.</p>`,
+  intro:`<p class="small" style="margin:0 0 8px">«${esc(f.title)}»${bi?'. Это встроенный пример: изменённый маршрут сохранится отдельной копией со своим прогрессом.':'. Отметки сохранятся у задач, которые останутся.'}</p><p class="small" style="margin:0 0 8px">Правки делает Claude: опиши их, он пришлёт новую версию маршрута, а ты загрузишь её сюда.</p>`,
   pre:`<li><label for="rwhat"><b>Напиши, что поменять.</b></label><textarea class="fld" id="rwhat" rows="3" placeholder="Например: сдвинуть финиш на месяц, убрать рекламу, добавить английский" style="margin:4px 0 0"></textarea></li>`,
-  first:'Скопируй задание вместе с маршрутом и открой Claude.',
+  first:'Отправь Claude файл с заданием и маршрутом.',file:'pathfinder-'+f.id+'.txt',
   compose:(t,w)=>t+'\n\n---\n\nПоправь мой маршрут. Что поменять: '+(w.querySelector('#rwhat').value.trim()||'спроси меня')+'\n\nМой текущий маршрут:\n```json\n'+JSON.stringify(f)+'\n```'})}
 function routeDelSheet(id){const r=PF_ROUTE.get(id);if(!r)return;sheet(`<h2>Удалить маршрут?</h2><p>«${esc(r.title)}» исчезнет с этого устройства вместе с отметками по нему. Если нужен будет снова, его можно загрузить из файла.</p><div class="rbtns"><button class="btn" id="rdelok">Удалить</button><button class="btn sec" data-close>Отмена</button></div>`,w=>{w.querySelector('#rdelok').onclick=()=>{PF_ROUTE.remove(id);try{localStorage.removeItem('pathfinder-v3@'+id)}catch(e){}closeSheet();toast('Маршрут удалён');render()}})}
 
