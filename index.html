@@ -793,8 +793,8 @@ button.jr:hover .sp b{color:var(--acc)}
   <a href="#profile" data-n="profile"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.6 20.6c1.2-3.6 4-5.6 7.4-5.6s6.2 2 7.4 5.6"/></svg>Профиль</a>
 </nav>
 <script src="course.js"></script><script src="route.js"></script>
-<script src="themes/summit.js"></script><script src="themes/neon.js"></script>
-<script>/* варианты в Профиле → «Оформление»: тема + светлая/тёмная. Тема с dark:true даёт один вариант. */window.PF_LOOKS=[['summit','light'],['summit','dark'],['neon','dark']];</script>
+<script src="themes/summit.js"></script><script src="themes/fieldbook.js"></script>
+<script>/* варианты в Профиле → «Оформление»: тема + светлая/тёмная. Тема с dark:true даёт один вариант. */window.PF_LOOKS=[["summit","light"],["summit","dark"],["fieldbook","light"],["fieldbook","dark"]];</script>
 <script>/* тема оформления: пакет из themes/, выбор пользователя в localStorage pf-look и в db pf_prefs */
 (function(){const T=window.PF_THEMES||{};let id='summit';try{id=localStorage.getItem('pf-look')||'summit'}catch(e){}if(!T[id])id='summit';const th=T[id]||{};window.PF_THEME=th;window.PF_LOOK=id;window.__pfTheme&&window.__pfTheme();
  const C=window.PF_COURSE;C.art=Object.assign({},th.art||{},C.art||{});
