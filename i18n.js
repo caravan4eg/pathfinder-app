@@ -68,6 +68,8 @@ const EX={
 'Выберите файл .json с маршрутом или вставьте ответ ИИ целиком: лишний текст вокруг маршрута уберётся сам.':['Choose a route .json file or paste the AI’s whole answer: extra text around the route is removed automatically.','Choisis un fichier .json de parcours ou colle toute la réponse de l’IA : le texte autour est retiré automatiquement.'],
 'Например: сдвинуть финиш на месяц, убрать рекламу, добавить английский':['E.g. move the finish by a month, drop ads, add English','Par ex. : décaler l’arrivée d’un mois, retirer la pub, ajouter l’anglais'],
 'Маршруты':['Routes','Parcours'],
+'Маршрут':['Route','Parcours'],
+'Мои маршруты':['My routes','Mes parcours'],
 'Загрузить маршрут':['Load a route','Charger un parcours'],
 'Инструкция для ИИ':['Instructions for AI','Instructions pour l’IA'],
 'Скачать файл':['Download file','Télécharger le fichier'],
