@@ -1445,7 +1445,7 @@ function routeDownload(id){const r=Object.assign({},PF_ROUTE.file(id));if(!r.id)
 function routeOpen(id){save();flushSync();PF_ROUTE.activate(id);savePref('route',id).catch(()=>{});location.hash='#home';setTimeout(()=>location.reload(),SYNC.on?400:0)}
 /* окно загрузки: в режиме steps — по шагам «задание → Claude → вставить ответ». Ответ проверяется сам, как только он вставлен; зелёная кнопка появляется, только когда маршрут готов к сохранению */
 function routeLoadSheet(o){o=o||{};const st=!!o.steps;
- const body=st?`${o.intro||''}<ol class="rsteps">${o.pre||''}<li id="rstep1"><b>${o.first||'Скопируй задание и открой Claude.'}</b><div class="rbtns" style="margin-top:6px"><button class="btn" id="rgo" disabled>${o.file?(canShareFile()?'Отправить файл в Claude':'Скачать файл и открыть Claude'):'Скопировать задание и открыть Claude'}</button></div>${o.file?`<p class="small muted" style="margin:6px 0 0">${canShareFile()?'Откроется меню «Поделиться»: выбери в нём Claude.':'Файл сохранится в Загрузки, а Claude откроется в новой вкладке. Там нажми «+», приложи этот файл и напиши: «Сделай по заданию из файла».'} В файле задание, твои пожелания и весь маршрут: он слишком большой, чтобы вставлять его текстом.</p><div class="rbtns" style="margin-top:4px;gap:16px">${canShareFile()?'<button class="lnk small" id="rdlf">Скачать файл</button>':''}<a class="lnk small" href="${claudeUrl}" target="_blank" rel="noopener">Открыть Claude</a></div>`:'<p class="small muted" style="margin:6px 0 0">Claude откроется в новой вкладке. Вставь туда задание и ответь на вопросы: Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Есть свой план или список тем? Пришли ему: он возьмёт их за основу.</p>'}<div id="rcopyfb"></div></li>
+ const body=st?`${o.intro||''}<ol class="rsteps">${o.pre||''}<li id="rstep1"><b>${o.first||'Скопируй задание и открой Claude.'}</b><div class="rbtns" style="margin-top:6px"><button class="btn" id="rgo" disabled>${o.file?(canShareFile()?'Отправить файл в Claude':'Скачать файл и открыть Claude'):'Скопировать задание и открыть Claude'}</button></div>${o.file?`<p class="small muted" style="margin:6px 0 0">${canShareFile()?'Откроется меню «Поделиться»: выбери в нём Claude.':'Файл сохранится в Загрузки, а Claude откроется в новой вкладке. Там нажми «+», приложи этот файл и напиши: «Сделай по заданию из файла».'} В файле задание, твои пожелания и весь маршрут: он слишком большой, чтобы вставлять его текстом. Если Claude ответит, что маршрут обрезан, напиши ему: «Дочитай файл целиком своими инструментами».</p><div class="rbtns" style="margin-top:4px;gap:16px">${canShareFile()?'<button class="lnk small" id="rdlf">Скачать файл</button>':''}<a class="lnk small" href="${claudeUrl}" target="_blank" rel="noopener">Открыть Claude</a></div>`:'<p class="small muted" style="margin:6px 0 0">Claude откроется в новой вкладке. Вставь туда задание и ответь на вопросы: Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Есть свой план или список тем? Пришли ему: он возьмёт их за основу.</p>'}<div id="rcopyfb"></div></li>
   <li id="rstep3"><b>Когда Claude пришлёт готовый маршрут, скачай его файл или скопируй ответ целиком, вернись сюда и загрузи.</b><div class="rbtns" style="margin-top:6px"><button class="btn sec" id="rpick">Выбрать файл от Claude</button><button class="btn sec" id="rpaste" hidden>Вставить ответ Claude</button></div><input type="file" id="rfile" hidden accept=".json,.txt,.md,application/json,text/plain" aria-label="Файл маршрута">
   <textarea class="fld" id="rtext" data-nofocus spellcheck="false" rows="3" placeholder="…или вставь ответ сюда вручную" aria-label="Ответ Claude с маршрутом"></textarea></li></ol>`
  :`${o.intro||'<p class="small" style="margin:0 0 8px">Выберите файл .json с маршрутом или вставьте ответ ИИ целиком: лишний текст вокруг маршрута уберётся сам.</p>'}
@@ -1523,7 +1523,26 @@ function routeFixSheet(id){const f=Object.assign({},PF_ROUTE.file(id));if(!f.id)
   intro:`<p class="small" style="margin:0 0 8px">«${esc(f.title)}»${bi?'. Это встроенный пример: изменённый маршрут сохранится отдельной копией со своим прогрессом.':'. Отметки сохранятся у задач, которые останутся.'}</p><p class="small" style="margin:0 0 8px">Правки делает Claude: опиши их, он пришлёт новую версию маршрута, а ты загрузишь её сюда.</p>`,
   pre:`<li><label for="rwhat"><b>Напиши, что поменять.</b></label><textarea class="fld" id="rwhat" rows="3" placeholder="Например: сдвинуть финиш на месяц, убрать рекламу, добавить английский" style="margin:4px 0 0"></textarea></li>`,
   first:'Отправь Claude файл с заданием и маршрутом.',file:'pathfinder-'+f.id+'.txt',
-  compose:(t,w)=>t+'\n\n---\n\nПоправь мой маршрут. Что поменять: '+(w.querySelector('#rwhat').value.trim()||'спроси меня')+'\n\nМой текущий маршрут:\n```json\n'+JSON.stringify(f)+'\n```'})}
+  compose:(t,w)=>routeFixText(t,f,w.querySelector('#rwhat').value.trim())})}
+/* файл для правки. Claude в чате видит из длинного вложения только начало (около 20 тыс. знаков), поэтому сверху — пожелания, счётчики и просьба дочитать файл,
+   маршрут построчно (одна задача — одна строка), чтобы его можно было читать по частям, в конце — метка; общее задание — после маршрута */
+function routeLines(f){return '{\n'+Object.keys(f).map(k=>{const v=f[k];const val=Array.isArray(v)&&v.length&&typeof v[0]==='object'?'[\n'+v.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n ]':JSON.stringify(v);return ' '+JSON.stringify(k)+': '+val}).join(',\n')+'\n}'}
+function routeFixText(task,f,what){const n=a=>(a||[]).length,J=routeLines(f);
+ return `# PathFinder: поправить маршрут «${f.title}»
+
+Что поменять: ${what||'спроси меня'}
+
+**Сначала прочитай этот файл целиком.** Он длинный (${J.length+task.length} знаков), и в чате может быть видно только его начало. Маршрут идёт ниже, от строки «=== МАРШРУТ ===» до строки «=== КОНЕЦ МАРШРУТА ===». В нём: этапов — ${n(f.stages)}, задач — ${n(f.tasks)}, материалов — ${n(f.materials)}, повторяющихся дел — ${n(f.recurring)}, терминов в словаре — ${n(f.glossary)}. Если ты видишь не всё (нет строки «=== КОНЕЦ МАРШРУТА ===» или задач меньше), открой файл своими инструментами и дочитай его по частям. Не проси пользователя прислать маршрут заново: у него есть только этот файл.
+
+После маршрута идёт задание с правилами и форматом. Готовый маршрут выдай целиком, файлом .json, как сказано в задании.
+
+=== МАРШРУТ ===
+${J}
+=== КОНЕЦ МАРШРУТА ===
+
+=== ЗАДАНИЕ ===
+${task}
+`}
 function routeDelSheet(id){const r=PF_ROUTE.get(id);if(!r)return;sheet(`<h2>Удалить маршрут?</h2><p>«${esc(r.title)}» исчезнет с этого устройства вместе с отметками по нему. Если нужен будет снова, его можно загрузить из файла.</p><div class="rbtns"><button class="btn" id="rdelok">Удалить</button><button class="btn sec" data-close>Отмена</button></div>`,w=>{w.querySelector('#rdelok').onclick=()=>{PF_ROUTE.remove(id);try{localStorage.removeItem('pathfinder-v3@'+id)}catch(e){}closeSheet();toast('Маршрут удалён');render()}})}
 
 /* ---------- sheet & notes ---------- */
