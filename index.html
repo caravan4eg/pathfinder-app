@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>PathFinder прототип v3</title><link rel="artifact-thumbnail" href="thumb.png">
 <meta property="og:title" content="PathFinder — от идеи к результату">
 <meta property="og:image" content="thumb.png">
@@ -711,7 +711,7 @@ html::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opa
 @media (max-width:420px){.gc.hero .gtop{flex-wrap:wrap}.gc.hero .gright{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;margin-top:4px}.gc.hero .gpct{font-size:20px}}
 
 .rlist{display:grid;gap:8px;margin-top:8px}.rt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--soft);border-radius:var(--r-ctl);padding:10px 12px}.rt.on{border-color:var(--acc);background:var(--acc-soft)}.rt .rti{flex:1 1 220px;display:grid;gap:2px;min-width:0}.rt .rti small{display:block}.rta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.rsteps{padding-left:20px;margin:0 0 6px}.rsteps li{margin-bottom:10px}.rchk{margin:12px 0}.rchk ul{margin:6px 0;padding-left:20px}.rchk li{margin-bottom:4px}.rerr{color:var(--ms-ink);font-weight:600}.rstg{display:grid;gap:4px;margin:8px 0;font-size:14px}.rstg div{display:flex;gap:8px}.rstg b{flex:none;min-width:1.6em}#rtext{width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:8px}
+.rsteps{padding-left:20px;margin:0 0 6px}.rsteps li{margin-bottom:14px}.rsteps li.done>b::after{content:" ✓";color:var(--acc)}.rsteps li.cur{background:var(--acc-soft);border-radius:var(--r-ctl);padding:8px 10px;margin-left:-10px}.rsteps #rtext{min-height:84px;margin-top:8px}.rchk{margin:12px 0}.rchk ul{margin:6px 0;padding-left:20px}.rchk li{margin-bottom:4px}.rerr{color:var(--ms-ink);font-weight:600}.rstg{display:grid;gap:4px;margin:8px 0;font-size:14px}.rstg div{display:flex;gap:8px}.rstg b{flex:none;min-width:1.6em}#rtext{width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:8px}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
 .look{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--soft);border-radius:var(--r-ctl,10px);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .look.on{border:2px solid var(--acc);padding:9px 11px}.look b{display:block;font-size:14.5px}.look small{display:block;font-size:12.5px;color:var(--ink2)}
@@ -1436,30 +1436,55 @@ function profile(){const p=S.profile;return [top('Профиль',0),`<section c
 
 /* ---------- маршруты: список, загрузка файла от ИИ, выбор (route.js) ---------- */
 function routesCard(){const R=window.PF_ROUTE;if(!R)return '';const L=R.list();
- return `<div class="card" id="routes"><h3>Маршруты</h3><div class="rlist">${L.map(r=>{const on=r.id===R.active;return `<div class="rt ${on?'on':''}"><div class="rti"><b>${esc(r.title)}</b><small>${esc(r.goal)}</small><small class="muted" data-noi18n>${rStat(r)}</small></div><div class="rta">${on?'<span class="pill p-done">открыт</span>':`<button class="btn sec" data-ropen="${esc(r.id)}">Открыть</button>`}<button class="lnk small" data-rfix="${esc(r.id)}">Поправить</button><button class="lnk small" data-rdl="${esc(r.id)}">Скачать файл</button>${r.builtin||on?'':`<button class="lnk small" data-rdel="${esc(r.id)}">Удалить</button>`}</div></div>`}).join('')}</div>
+ return `<div class="card" id="routes"><h3>Маршруты</h3><div class="rlist">${L.map(r=>{const on=r.id===R.active;return `<div class="rt ${on?'on':''}"><div class="rti"><b>${esc(r.title)}</b><small>${esc(r.goal)}</small><small class="muted" data-noi18n>${rStat(r)}</small></div><div class="rta">${on?'<span class="pill p-done">открыт</span>':`<button class="btn sec" data-ropen="${esc(r.id)}">Открыть</button>`}<button class="lnk small" data-rfix="${esc(r.id)}">Редактировать</button><button class="lnk small" data-rdl="${esc(r.id)}">Скачать файл</button>${r.builtin||on?'':`<button class="lnk small" data-rdel="${esc(r.id)}">Удалить</button>`}</div></div>`}).join('')}</div>
  <div class="rbtns"><button class="btn" id="rnew">Новый маршрут</button><button class="btn sec" id="rload">Загрузить файл</button></div>
- <p class="small muted" style="margin:8px 0 0">Новый маршрут собирает Claude в разговоре: расспросит о цели и сроке, проверит, что ты уже знаешь, и предложит маршрут. Поправить маршрут можно так же, отметки сохранятся. У каждого маршрута свой прогресс.</p></div>`}
+ <p class="small muted" style="margin:8px 0 0">Новый маршрут собирает Claude в разговоре: расспросит о цели и сроке, проверит, что ты уже знаешь, и предложит маршрут. Редактировать маршрут можно так же, отметки сохранятся. У каждого маршрута свой прогресс.</p></div>`}
 function rStat(r){const L=(window.PF_I18N&&PF_I18N.lang)||'ru',W={ru:[plural(r.stages,'этап','этапа','этапов'),plural(r.tasks,'задача','задачи','задач'),'пример'],en:[r.stages===1?'stage':'stages',r.tasks===1?'task':'tasks','example'],fr:[r.stages>1?'étapes':'étape',r.tasks>1?'tâches':'tâche','exemple']}[L]||[];return `${r.stages} ${W[0]} · ${r.tasks} ${W[1]} · ${r.langs.map(x=>esc(x.toUpperCase())).join(' · ')}${r.builtin?' · '+W[2]:''}`}
 function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function routeDownload(id){const r=Object.assign({},PF_ROUTE.file(id));if(!r.id)return;delete r._saved;const b=new Blob([JSON.stringify(r,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=r.id+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function routeOpen(id){save();flushSync();PF_ROUTE.activate(id);savePref('route',id).catch(()=>{});location.hash='#home';setTimeout(()=>location.reload(),SYNC.on?400:0)}
-function routeLoadSheet(o){o=o||{};sheet(`<h2>${o.title||'Загрузить маршрут'}</h2>${o.intro||'<p class="small" style="margin:0 0 8px">Выберите файл .json с маршрутом или вставьте ответ ИИ целиком: лишний текст вокруг маршрута уберётся сам.</p>'}
- <input type="file" id="rfile" ${o.intro?'hidden':''} accept=".json,application/json,text/plain" class="fld" aria-label="Файл маршрута">
- <textarea class="fld" id="rtext" spellcheck="false" placeholder='{ "format": "pathfinder-route", "title": "…", "stages": [ … ], "tasks": [ … ] }' aria-label="Текст маршрута"></textarea>
- <div id="rmsg" aria-live="polite"></div><div class="rbtns" id="rbt"><button class="btn" id="rcheck">Проверить</button></div>`,w=>{
+/* окно загрузки: в режиме steps — по шагам «задание → Claude → вставить ответ». Ответ проверяется сам, как только он вставлен; зелёная кнопка появляется, только когда маршрут готов к сохранению */
+function routeLoadSheet(o){o=o||{};const st=!!o.steps;
+ const body=st?`${o.intro||''}<ol class="rsteps">${o.pre||''}<li id="rstep1"><b>${o.first||'Скопируй задание и открой Claude.'}</b><div class="rbtns" style="margin-top:6px"><button class="btn" id="rgo" disabled>Скопировать задание и открыть Claude</button></div><p class="small muted" style="margin:6px 0 0">Claude откроется в новой вкладке. Вставь туда задание и ответь на вопросы: Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Есть свой план или список тем? Пришли ему: он возьмёт их за основу.</p><div id="rcopyfb"></div></li>
+  <li id="rstep3"><b>Когда Claude пришлёт готовый маршрут, скопируй его ответ целиком, вернись сюда и вставь.</b><div class="rbtns" style="margin-top:6px"><button class="btn sec" id="rpaste" hidden>Вставить ответ Claude</button></div>
+  <textarea class="fld" id="rtext" data-nofocus spellcheck="false" rows="3" placeholder="…или вставь ответ сюда вручную" aria-label="Ответ Claude с маршрутом"></textarea></li></ol>`
+ :`${o.intro||'<p class="small" style="margin:0 0 8px">Выберите файл .json с маршрутом или вставьте ответ ИИ целиком: лишний текст вокруг маршрута уберётся сам.</p>'}
+ <input type="file" id="rfile" accept=".json,application/json,text/plain" class="fld" aria-label="Файл маршрута">
+ <textarea class="fld" id="rtext" spellcheck="false" placeholder='{ "format": "pathfinder-route", "title": "…", "stages": [ … ], "tasks": [ … ] }' aria-label="Текст маршрута"></textarea>`;
+ sheet(`<h2>${o.title||'Загрузить маршрут'}</h2>${body}<div id="rmsg" aria-live="polite"></div><div class="rbtns" id="rbt"></div>`,w=>{
  const ta=w.querySelector('#rtext'),msg=w.querySelector('#rmsg'),bt=w.querySelector('#rbt');
- const check=()=>{let o;try{o=PF_ROUTE.parse(ta.value)}catch(e){msg.innerHTML=`<div class="rchk"><p class="rerr">${esc(e.message)}</p></div>`;bt.innerHTML='<button class="btn" id="rcheck">Проверить</button>';bt.querySelector('#rcheck').onclick=check;return}
+ const show=el=>setTimeout(()=>el&&el.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
+ let last=null;
+ const check=hide=>{const t=ta.value;if(!t.trim()){last=null;msg.innerHTML='';bt.innerHTML='';return}if(t===last)return;last=t;let o;
+  try{o=PF_ROUTE.parse(t)}catch(e){msg.innerHTML=`<div class="rchk"><p class="rerr">${esc(e.message)}</p>${st?'<p class="small" style="margin:4px 0 0">Вставь ответ Claude целиком, вместе с блоком кода маршрута. Если Claude ещё задаёт вопросы, сначала ответь на них.</p>':''}</div>`;bt.innerHTML='';return}
   const v=PF_ROUTE.validate(o);
   if(v.errors.length){msg.innerHTML=`<div class="rchk"><p class="rerr">Маршрут не загружен: ${v.errors.length} ${plural(v.errors.length,'ошибка','ошибки','ошибок')}. Перешлите этот список ИИ и попросите исправить.</p><ul>${v.errors.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${v.errors.length>30?`<p class="small muted">и ещё ${v.errors.length-30}</p>`:''}<button class="lnk small" id="rcopyE">Скопировать список для ИИ</button></div>`;
    msg.querySelector('#rcopyE').onclick=()=>copyText('Исправь маршрут PathFinder, проверка нашла ошибки:\n- '+v.errors.join('\n- ')+'\nВыдай маршрут целиком заново, одним блоком JSON.');
-   bt.innerHTML='<button class="btn" id="rcheck">Проверить снова</button>';bt.querySelector('#rcheck').onclick=check;return}
+   bt.innerHTML='';return}
   const r=v.route,ex=PF_ROUTE.get(r.id);
   msg.innerHTML=routePreview(r,v.warnings,ex);
   bt.innerHTML=`<button class="btn" id="rsave">${r.id===PF_ROUTE.active?'Сохранить и обновить':'Сохранить и открыть'}</button>${r.id===PF_ROUTE.active?'':'<button class="btn sec" id="rsave2">Только сохранить</button>'}`;
   const put=go=>{try{PF_ROUTE.save(r)}catch(e){toast('Не хватает места в браузере: удалите ненужные маршруты');return}if(go)routeOpen(r.id);else{closeSheet();toast('Маршрут сохранён');render()}};
-  bt.querySelector('#rsave').onclick=()=>put(1);const b2=bt.querySelector('#rsave2');if(b2)b2.onclick=()=>put(0)};
- w.querySelector('#rcheck').onclick=check;if(o.bind)o.bind(w);
- w.querySelector('#rfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){msg.innerHTML='<p class="rerr">Файл больше 3 МБ — это не маршрут.</p>';return}f.text().then(t=>{ta.value=t;check()})}})}
+  bt.querySelector('#rsave').onclick=()=>put(1);const b2=bt.querySelector('#rsave2');if(b2)b2.onclick=()=>put(0);
+  if(hide){ta.blur();show(bt)}};
+ let tm=0;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>check(),400)});
+ ta.addEventListener('paste',()=>setTimeout(()=>check(1),0));
+ ta.addEventListener('focus',()=>setTimeout(()=>ta.scrollIntoView({block:'center',behavior:'smooth'}),350));
+ const f=w.querySelector('#rfile');if(f)f.onchange=e=>{const x=e.target.files[0];if(!x)return;if(x.size>3e6){msg.innerHTML='<p class="rerr">Файл больше 3 МБ — это не маршрут.</p>';return}x.text().then(t=>{ta.value=t;check(1)})};
+ const p=w.querySelector('#rpaste');if(p&&navigator.clipboard&&navigator.clipboard.readText){p.hidden=false;
+  p.onclick=()=>navigator.clipboard.readText().then(t=>{if(!t||!t.trim())return toast('Буфер пуст: сначала скопируй ответ Claude');ta.value=t;check(1)},()=>{ta.focus();toast('Вставь ответ в поле ниже')})}
+ if(st){const go=w.querySelector('#rgo'),s1=w.querySelector('#rstep1'),s3=w.querySelector('#rstep3'),fb=w.querySelector('#rcopyfb');let txt=null,went=0;
+  taskText().then(t=>{txt=t;go.disabled=false},()=>{go.disabled=false});
+  go.onclick=()=>{if(!txt)return toast('Не удалось загрузить задание, нужна сеть');const t=o.compose?o.compose(txt,w):txt;
+   const done=()=>{went=1;s1.classList.add('done');s3.classList.add('cur')};
+   const manual=()=>{fb.innerHTML=`<p class="small" style="margin:8px 0 4px"><b>Не получилось скопировать само.</b> Выдели текст ниже, скопируй и открой Claude.</p><textarea class="fld" readonly rows="3">${esc(t)}</textarea><div class="rbtns" style="margin-top:6px"><a class="btn sec" href="${claudeUrl}" target="_blank" rel="noopener">Открыть Claude</a></div>`;const a=fb.querySelector('textarea');a.focus();a.select();fb.querySelector('a').onclick=done};
+   if(!navigator.clipboard||!navigator.clipboard.writeText)return manual();
+   navigator.clipboard.writeText(t).then(()=>{toast('Задание скопировано');done()},manual);
+   window.open(claudeUrl,'_blank','noopener')};
+  const back=()=>{if(document.visibilityState==='visible'&&went&&document.body.contains(s3)&&!ta.value.trim())show(s3)};
+  document.addEventListener('visibilitychange',back);
+  const obs=new MutationObserver(()=>{if(!document.body.contains(w)){document.removeEventListener('visibilitychange',back);obs.disconnect()}});obs.observe(document.body,{childList:true})}
+ if(o.bind)o.bind(w)})}
 function routePreview(r,warn,ex,who){return `<div class="rchk"><h3 style="margin:0">${esc(r.title)}</h3><p class="small" style="margin:2px 0 6px">${esc(r.goal)}</p>
    <div class="rstg">${r.stages.map((st,i)=>`<div><b>${i+1}.</b><span class="sp">${esc(st.title)} <span class="muted small">${fmt(st.from)} — ${fmt(st.to)} · ${r.tasks.filter(t=>t.stage===i+1).length} ${plural(r.tasks.filter(t=>t.stage===i+1).length,'задача','задачи','задач')}</span></span></div>`).join('')}</div>
    <p class="small muted" style="margin:0">${r.tasks.length} ${plural(r.tasks.length,'задача','задачи','задач')} · ${r.materials.length} ${plural(r.materials.length,'материал','материала','материалов')} · ${r.glossary.length} ${plural(r.glossary.length,'термин','термина','терминов')} в словаре · язык ${esc(r.lang.toUpperCase())}${Object.keys(r.i18n||{}).length?', перевод '+Object.keys(r.i18n).map(x=>esc(x.toUpperCase())).join(', '):''}</p>
@@ -1485,16 +1510,17 @@ function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promi
 /* новый маршрут и правка: задание для Claude → разговор в Claude → ответ вставляется сюда. Позже это сделает сова прямо в приложении */
 let TASKP=null;const taskText=()=>TASKP||(TASKP=fetch('docs/route-for-ai.md').then(r=>{if(!r.ok)throw 0;return r.text()}).catch(e=>{TASKP=null;throw e}));
 const claudeUrl='https://claude.ai/new';
-function stepsHtml(first){return `<ol class="rsteps"><li><b>${first}</b><div class="rbtns" style="margin-top:6px"><button class="btn sec" id="rcopy" disabled>Скопировать задание</button></div></li><li><b>Открой Claude, вставь задание и ответь на вопросы.</b> Сова-Claude спросит про цель, срок и время, проверит, что ты уже знаешь, и покажет план. Есть свой план или список тем? Пришли ему: он возьмёт их за основу. Попроси поправить, если что-то не так.<div class="rbtns" style="margin-top:6px"><a class="btn sec" href="${claudeUrl}" target="_blank" rel="noopener">Открыть Claude</a></div></li><li><b>Скопируй его ответ целиком и вставь сюда.</b></li></ol>`}
-function bindCopy(w,compose){const b=w.querySelector('#rcopy');let txt=null;taskText().then(t=>{txt=t;b.disabled=false},()=>{b.disabled=false;b.dataset.err=1});b.onclick=()=>{if(!txt)return toast('Не удалось загрузить задание, нужна сеть');copyText(compose(txt))}}
-function routeNewSheet(){routeLoadSheet({title:'Новый маршрут',intro:stepsHtml('Скопируй задание для Claude.'),bind:w=>bindCopy(w,t=>t)})}
+function routeNewSheet(){routeLoadSheet({title:'Новый маршрут',steps:1,first:'Скопируй задание и открой Claude.'})}
 function routeFixSheet(id){const f=Object.assign({},PF_ROUTE.file(id));if(!f.id)return;delete f.i18n;delete f._saved;const bi=id===PF_ROUTE.builtinId;
- routeLoadSheet({title:'Поправить маршрут',intro:`<p class="small" style="margin:0 0 8px">«${esc(f.title)}»${bi?'. Это встроенный пример: поправленный маршрут сохранится отдельной копией со своим прогрессом.':'. Отметки сохранятся у задач, которые останутся.'}</p><label class="small" for="rwhat">Что поменять?</label><textarea class="fld" id="rwhat" rows="3" placeholder="Например: сдвинуть финиш на месяц, убрать рекламу, добавить английский" style="margin:4px 0 6px"></textarea>${stepsHtml('Скопируй задание вместе с маршрутом.')}`,
-  bind:w=>bindCopy(w,t=>t+'\n\n---\n\nПоправь мой маршрут. Что поменять: '+(w.querySelector('#rwhat').value.trim()||'спроси меня')+'\n\nМой текущий маршрут:\n```json\n'+JSON.stringify(f)+'\n```')})}
+ routeLoadSheet({title:'Редактировать маршрут',steps:1,
+  intro:`<p class="small" style="margin:0 0 8px">«${esc(f.title)}»${bi?'. Это встроенный пример: изменённый маршрут сохранится отдельной копией со своим прогрессом.':'. Отметки сохранятся у задач, которые останутся.'}</p><p class="small" style="margin:0 0 8px">Правки делает Claude: опиши их, он пришлёт новую версию маршрута, а ты вставишь её сюда.</p>`,
+  pre:`<li><label for="rwhat"><b>Напиши, что поменять.</b></label><textarea class="fld" id="rwhat" rows="3" placeholder="Например: сдвинуть финиш на месяц, убрать рекламу, добавить английский" style="margin:4px 0 0"></textarea></li>`,
+  first:'Скопируй задание вместе с маршрутом и открой Claude.',
+  compose:(t,w)=>t+'\n\n---\n\nПоправь мой маршрут. Что поменять: '+(w.querySelector('#rwhat').value.trim()||'спроси меня')+'\n\nМой текущий маршрут:\n```json\n'+JSON.stringify(f)+'\n```'})}
 function routeDelSheet(id){const r=PF_ROUTE.get(id);if(!r)return;sheet(`<h2>Удалить маршрут?</h2><p>«${esc(r.title)}» исчезнет с этого устройства вместе с отметками по нему. Если нужен будет снова, его можно загрузить из файла.</p><div class="rbtns"><button class="btn" id="rdelok">Удалить</button><button class="btn sec" data-close>Отмена</button></div>`,w=>{w.querySelector('#rdelok').onclick=()=>{PF_ROUTE.remove(id);try{localStorage.removeItem('pathfinder-v3@'+id)}catch(e){}closeSheet();toast('Маршрут удалён');render()}})}
 
 /* ---------- sheet & notes ---------- */
-function sheet(html,bind){closeSheet();const w=document.createElement('div');w.className='sheet';w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><div class="sxbar"><button class="sx" data-close aria-label="Закрыть" title="Закрыть">✕</button></div>${html}</div>`;w.onclick=e=>{if(e.target===w||e.target.closest('[data-close]'))closeSheet()};document.body.appendChild(w);{const h=w.querySelector('h2'),d=w.querySelector('[role=dialog]');if(h){h.id=h.id||'sheetT';d.setAttribute('aria-labelledby',h.id)}}bind&&bind(w);const f=w.querySelector('input:not([type=checkbox]),textarea')||w.querySelector('.sx');f&&f.focus()}
+function sheet(html,bind){closeSheet();const w=document.createElement('div');w.className='sheet';w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><div class="sxbar"><button class="sx" data-close aria-label="Закрыть" title="Закрыть">✕</button></div>${html}</div>`;w.onclick=e=>{if(e.target===w||e.target.closest('[data-close]'))closeSheet()};document.body.appendChild(w);{const h=w.querySelector('h2'),d=w.querySelector('[role=dialog]');if(h){h.id=h.id||'sheetT';d.setAttribute('aria-labelledby',h.id)}}bind&&bind(w);const f=w.querySelector('input:not([type=checkbox]):not([data-nofocus]),textarea:not([data-nofocus])')||w.querySelector('.sx');f&&f.focus()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sheet'))closeSheet()});
 function closeSheet(){document.getElementById('sheet')?.remove()}
 
