@@ -60,6 +60,8 @@
  .mline b.now,.v2 .mline b.now{box-shadow:0 0 0 4px var(--acc-soft)}
  :root[data-pf-dark="1"] .mline b.now{box-shadow:0 0 0 4px rgba(155,226,45,.18),0 0 16px rgba(155,226,45,.6)}
  .scene{filter:saturate(1.05)}
+ /* панорамы 2048×768: на телефоне горы поднимаем над карточками (меньше неба, крупнее горы) */
+ @media (max-width:959px){.scene{background-size:auto 150%;background-position:center 80%}.d-rhero{height:250px}.d-scene{background-size:auto 112%;background-position:center 100%}}
  .pav{background:var(--acc-soft)}
  
  /* ---- раскладка dash ---- */
