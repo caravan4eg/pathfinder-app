@@ -5,6 +5,8 @@
  id:'fieldbook', version:1,
  name:{ru:'Полевой дневник',en:'Field journal',fr:'Carnet de terrain'},
  note:{ru:'Пергамент, хвоя, латунь, акварель',en:'Parchment, pine, brass, watercolour',fr:'Parchemin, pin, laiton, aquarelle'},
+ /* подписи вариантов в Профиле → «Оформление» */
+ modes:{light:{ru:'Пергамент, хвоя, латунь',en:'Parchment, pine, brass',fr:'Parchemin, pin, laiton'},dark:{ru:'Тёмная бумага, бирюза, медь',en:'Dark paper, teal, copper',fr:'Papier sombre, sarcelle, cuivre'}},
  swatch:['#F5EFE4','#244F47','#C25E28','#D4A359'],
  fonts:{url:'https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap',
   head:'Lora,Georgia,serif', body:'Inter,system-ui,sans-serif', hand:'Caveat,cursive'},
