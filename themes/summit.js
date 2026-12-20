@@ -7,6 +7,8 @@
  id:'summit', version:2, layout:'dash',
  name:{ru:'Вершина',en:'Summit',fr:'Sommet'},
  note:{ru:'Горы на рассвете, хвоя; ночью — лайм на бирюзе',en:'Mountains at dawn, pine; lime on teal at night',fr:'Montagnes à l’aube, sapin ; citron vert la nuit'},
+ /* подписи вариантов в Профиле → «Оформление» */
+ modes:{light:{ru:'Горы на рассвете, хвоя',en:'Mountains at dawn, pine',fr:'Montagnes à l’aube, sapin'},dark:{ru:'Ночные горы, лайм на бирюзе',en:'Night mountains, lime on teal',fr:'Montagnes de nuit, citron vert sur sarcelle'}},
  swatch:['#F6F1E7','#2F6A1F','#08191F','#9BE22D'],
  fonts:{url:'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap',
   head:'Figtree,system-ui,sans-serif', body:'Figtree,system-ui,sans-serif', hand:'Figtree,system-ui,sans-serif'},
