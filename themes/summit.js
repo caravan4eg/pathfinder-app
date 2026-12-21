@@ -28,7 +28,8 @@
   logo:['themes/summit/logo-l.webp','themes/summit/logo-d.webp'],
   scene:['themes/summit/scene-l.webp','themes/summit/scene-d.webp'],
   now:['themes/summit/now-l.webp','themes/summit/now-d.webp'],
-  owl:{face:['themes/summit/owl-l.webp','themes/summit/owl-d.webp'],hint:'owl-wave',think:'owl-think',chat:'owl-lantern'},
+  /* одна сова на всю тему: в шапке, подсказках, ответах и пустом чате (рисованные совы «Полевого дневника» сюда не подходят) */
+  owl:{face:['themes/summit/owl-l.webp','themes/summit/owl-d.webp'],hint:['themes/summit/owl-l.webp','themes/summit/owl-d.webp'],think:['themes/summit/owl-l.webp','themes/summit/owl-d.webp'],chat:['themes/summit/owl-l.webp','themes/summit/owl-d.webp']},
   bag:'backpack',
   seal:{ru:'seal-ru',en:'seal-en',fr:'seal-fr'}
  },
@@ -65,6 +66,11 @@
  /* панорамы 2048×768: на телефоне горы поднимаем над карточками (меньше неба, крупнее горы) */
  @media (max-width:959px){.scene{background-size:auto 150%;background-position:center 80%}.d-rhero{height:250px}.d-scene{background-size:auto 112%;background-position:center 100%}}
  .pav{background:var(--acc-soft)}
+ /* сова-ассистент в шапке: фото совы во весь кружок; ночью — лаймовое кольцо, чтобы не терялась на тёмном */
+ .hasst{background:var(--acc-soft)}.howl .owlimg{width:36px;height:36px;border-radius:50%}
+ :root[data-pf-dark="1"] .hasst{box-shadow:0 0 0 2px var(--acc),0 0 12px rgba(155,226,45,.45)}
+ .owlimg-hint,.owlimg-wave,.owlimg-answer,.owlimg-think{border-radius:50%}.empty .owlimg-chat{width:120px;height:120px;border-radius:50%!important}
+ :root[data-pf-dark="1"] :is(.owlimg-hint,.owlimg-wave,.owlimg-chat){box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 60%,transparent)}
  
  /* ---- раскладка dash ---- */
  .si{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
