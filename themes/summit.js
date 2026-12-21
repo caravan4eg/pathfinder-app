@@ -77,6 +77,20 @@
  .d-goal{display:flex;align-items:center;gap:12px}.d-gi{color:var(--acc);flex:none;align-self:flex-start;margin-top:4px}.d-gi .si{width:40px;height:40px;stroke-width:1.7}
  .d-gt{flex:1;min-width:0}.d-goal h2{font-size:23px;line-height:1.12;margin:2px 0 4px}.d-sub{font-size:14px;color:var(--ink2)}.d-sub .late{color:var(--ms-ink)}
  .d-ring{flex:none;width:80px;height:80px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 80%,transparent 81% 100%),conic-gradient(var(--acc) calc(var(--p,0)*1%),var(--soft) 0)}
+ /* телефон: пейзаж внутри карточки цели вместо отдельной полосы — сразу видна текущая задача */
+ .d-gsc{display:none}
+ @media (max-width:959px){
+  .scene{display:none}
+  body[data-pg="home"] .hello{display:none}
+  .d-goal.hassc{position:relative;overflow:hidden;min-height:150px;align-items:flex-end;padding:16px!important}
+  .d-goal.hassc>*:not(.d-gsc){position:relative;z-index:1}
+  .d-gsc{display:block;position:absolute;inset:0;z-index:0;background:var(--scene-l) 70% 78%/cover no-repeat}
+  :root[data-pf-dark="1"] .d-gsc{background-image:var(--scene-d)}
+  .d-gsc::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,color-mix(in srgb,var(--card) 92%,transparent) 0,color-mix(in srgb,var(--card) 70%,transparent) 48%,color-mix(in srgb,var(--card) 10%,transparent) 100%)}
+  .d-goal.hassc .d-gi{display:none}
+  .d-goal.hassc .d-sub{text-shadow:0 0 6px var(--card)}
+  .d-goal.hassc .d-ring{box-shadow:0 2px 12px rgba(0,0,0,.12)}
+ }
  .d-ring b{font:800 22px/1 var(--font-head)}.d-ring small{font-size:11px;color:var(--ink2);margin-top:2px}
  .d-dots{position:relative;display:block;width:100%;cursor:pointer;overflow-x:auto;scrollbar-width:none;padding:4px 2px;margin:-4px 0 0}.d-dots::-webkit-scrollbar{display:none}
  .d-track{display:flex;align-items:center;min-width:100%;width:max-content}.d-track i{flex:1;height:3px;min-width:14px;background:var(--soft)}.d-track i.g{background:var(--acc)}
