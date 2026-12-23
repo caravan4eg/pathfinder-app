@@ -151,8 +151,8 @@ let active=LS.get('pf-route')||BUILTIN.id,stored=null,missing=null;
 if(active!==BUILTIN.id){stored=get(active);if(!stored){missing=active;active=BUILTIN.id}}
 if(stored){const c=toCourse(stored);c.fresh=1;
  const L=Object.assign({},stored.learner);
- c.demoState=function(){let p=null;try{p=(JSON.parse(LS.get('pathfinder-v3'))||{}).profile||null}catch(e){}
-  return {v:5,tasks:{},read:{},items:[],reviews:{},notes:[],journal:[],profile:p?Object.assign({},p):{name:L.name||'',eng:'',engUrl:'',lang:'RU'}}};
+ c.startState=function(){let p0={};try{p0=JSON.parse(LS.get('pathfinder-v3'))||{}}catch(e){}const p=p0.profile||null;
+  return {v:5,clean:p?p0.clean:1,tasks:{},read:{},items:[],reviews:{},notes:[],journal:[],profile:p?Object.assign({},p):{name:L.name||'',eng:'',engUrl:'',lang:'RU'}}};
  window.PF_COURSE=c;window.PF_ROUTE_I18N=stored.i18n||{}}
 
 window.PF_ROUTE={active,missing,builtinId:BUILTIN.id,isBuiltin:active===BUILTIN.id,

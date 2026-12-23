@@ -821,13 +821,12 @@ button.jr:hover .sp b{color:var(--acc)}
 const C=window.PF_COURSE;
 const IMG=x=>!x?'':window.pfArt(/[\/.]/.test(x)?x:'img/'+x+'.webp'),LOGO0=(C.art&&C.art.logo)||'icon.svg';
 const GOAL=C.goal,STAGES=C.stages,HARD=C.hard,WEEKH=C.weekh,M=C.mats,T=C.tasks;
-/* данные этапов 4–9, материалы и демо из data.js */
+/* данные этапов 4–9, материалы, словарь */
 const X=C.extra||{};
 if(X.stages)for(const k in X.stages)Object.assign(STAGES[k-1],X.stages[k]);
 if(X.mats)Object.assign(M,X.mats);
 if(X.tasks)X.tasks.forEach(t=>{if(!T.find(y=>y.id===t.id))T.push(t)});
 T.forEach(t=>{t.out=t.course?['Сертификат курса']:((X.out||{})[t.id]||[t.res])});
-const DEMO=X.demo||{};const DOCN=X.docNames||{};
 const ST={todo:'не начата',work:'в работе',sent:'ждёт ассистента',redo:'доработать',done:'готово',moved:'перенесена',drop:'снята'};
 
 /* ---------- state ---------- */
@@ -835,18 +834,26 @@ const ST={todo:'не начата',work:'в работе',sent:'ждёт асс�
 const RID=C.fresh?C.id:'',KEY=RID?'pathfinder-v3@'+RID:'pathfinder-v3',NS=RID?'routes/'+RID+'/':'';
 const today=new Date();const iso=d=>d.toISOString().slice(0,10);const TODAY=iso(today);
 const fmt=s=>{const d=new Date(s+'T12:00');return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','')};
-function demoState(){return C.demoState(T,DEMO)}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||S.v!==5)S=demoState();
+if(!S||S.v!==5)S=C.startState();
 function migrate(){if(Array.isArray(S.journal))S.journal=S.journal.map(j=>{const m=j.k==='итоги'&&/^([^«].*?) пройден$/.exec(j.t);return m&&STAGES.some(s=>s.city===m[1])?Object.assign({},j,{t:'Этап «'+m[1]+'» пройден'}):j});if(!S.topicNames){let j=JSON.stringify(S);[['Data City пройден','Этап «Веб-аналитика» пройден'],['Data City','Веб-аналитика'],['Search City','Поисковая реклама'],['Audience City','Исследование аудитории'],['SEO City','SEO и досье M1'],['Network City','Нетворкинг'],['Landing City','Лендинг'],['Master City','Заявки в магистратуру'],['Case City','Кейсы и портфолио'],['Contract City','Контракт alternance']].forEach(([a,b])=>{j=j.split(a).join(b)});S=JSON.parse(j);S.topicNames=1}
  T.forEach(x=>{if(!S.tasks[x.id])S.tasks[x.id]={st:'todo',steps:x.steps.map(()=>false),subs:[]}})}
 migrate();
 T.forEach(x=>{if(!S.tasks[x.id])S.tasks[x.id]={st:'todo',steps:x.steps.map(()=>false),subs:[]}});
-if(X.glossary&&!S.glossLoaded){X.glossary.forEach((g,k)=>{if(!S.notes.some(n=>n.type==='термин'&&n.en===g.en))S.notes.push({id:'g'+k,type:'термин',en:g.en,fr:g.fr,ru:g.ru,text:g.text,src:'Словарь · '+g.sec,date:C.fresh?TODAY:'2026-11-07'})});S.glossLoaded=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-/* режим разработки: задачи с прошедшим сроком считаем сданными (демо), этапы с прошедшей датой итогов — пройденными */
-function autoDemo(){if(C.fresh)return;let ch=0;T.forEach(x=>{const t=ts(x.id);if(!['done','drop'].includes(t.st)&&x.due<TODAY){t.st='done';t.demo=1;t.steps=t.steps.map(()=>true);t.subs.push({n:t.subs.length+1,date:x.due,demo:1,ok:true,ans:x.crit.map(()=>true),crit:x.crit.map(()=>({ok:true,why:'демо-данные'})),summary:DEMO[x.id]?'Демо: '+DEMO[x.id]:'Демо: срок прошёл, задача считается сданной.'});if(x.proof==='req')S.items.push({id:'a'+x.id,tab:'docs',title:DOCN[x.id]||x.title,note:DEMO[x.id]||'',task:x.id,s:x.s,date:x.due,demo:1});S.journal.unshift({d:x.due,k:'зачтено',t:x.id+' '+x.title,demo:1});ch=1}});
- STAGES.forEach(st=>{if(!S.reviews[st.n]&&st.to<TODAY&&st.n===curStage()){S.reviews[st.n]={date:st.to,decision:'Пройден',strong:'—',gap:'—',risk:'—',demo:1};S.journal.unshift({d:st.to,k:'итоги',t:'Этап «'+st.city+'» пройден',demo:1});ch=1}});
- if(ch)save()}
+if(X.glossary&&!S.glossLoaded){X.glossary.forEach((g,k)=>{if(!S.notes.some(n=>n.type==='термин'&&n.en===g.en))S.notes.push({id:'g'+k,type:'термин',en:g.en,fr:g.fr,ru:g.ru,text:g.text,src:'Словарь · '+g.sec,date:TODAY})});S.glossLoaded=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* До 23.12.2026 приложение открывалось с демо-прогрессом «Анны» и само засчитывало просроченные задачи. Убираем эти записи
+   и на устройстве, и в аккаунте; своё (файлы, заметки, проверки) остаётся. clean — состояние создано уже без демо. */
+function dropDemo(){let ch=false;const own=a=>(a||[]).filter(x=>!x.demo);
+ T.forEach(x=>{const t=S.tasks[x.id];if(!t||!t.demo)return;const subs=own(t.subs),last=subs[subs.length-1],note=t.note==='демо-ссылка на пост'?'':t.note||'';
+  const n=Object.assign({},t,{st:last?(last.ok===true?'done':last.ok===false?'redo':'work'):(t.files||[]).length||note?'work':'todo',steps:x.steps.map(()=>!!(last&&last.ok)),subs,note});
+  delete n.demo;delete n.bag;if(!note)delete n.note;S.tasks[x.id]=n;ch=true});
+ ['items','notes','journal'].forEach(k=>{const a=own(S[k]);if(a.length!==(S[k]||[]).length){S[k]=a;ch=true}});
+ for(const k in S.reviews)if(S.reviews[k].demo){delete S.reviews[k];ch=true}
+ if(!S.clean){if(S.profile&&S.profile.name==='Анна')S.profile.name='';if(ch&&S.read)delete S.read.ga4;S.clean=1;ch=true}
+ return ch}
+const hasProgress=()=>S.items.length>0||S.journal.length>0||T.some(x=>S.tasks[x.id].st!=='todo'||(S.tasks[x.id].files||[]).length);
+/* имя в профиле пустое — берём из аккаунта (Google или введённое при регистрации) */
+function nameFromAccount(nm){nm=nm||(CLOUD.user&&CLOUD.user.name)||'';if(nm&&S.profile&&!S.profile.name){S.profile.name=nm;return true}return false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushSync()};
 /* ---- общее хранилище (Claude db): один маршрут на всех, кому владелец дал права редактора ---- */
 const SYNC={db:null,user:null,assets:null,on:false,ro:false,owner:false,status:'local',last:{},chain:{},t:null,pend:false};
@@ -876,10 +883,12 @@ async function initSync(src){const c=src&&src.use?src:window.claude;if(!c||!c.us
  const slow=setTimeout(()=>{if(SYNC.status==='loading'){SYNC.status='slow';render()}},10000);
  try{const m=await db.doc(NS+'pf/meta').get();
   if(!m.exists){if(SYNC.ro){SYNC.status='empty';clearTimeout(slow);render();return}
-   await liftImages();SYNC.on=true;flushSync();if(SYNC.src==='cloud')toast('Данные с этого устройства перенесены в аккаунт')}
+   await liftImages();if(SYNC.src==='cloud')nameFromAccount();SYNC.on=true;flushSync();if(SYNC.src==='cloud'&&hasProgress())toast('Данные с этого устройства перенесены в аккаунт')}
   else{const [tq,lq]=await Promise.all([db.collection(NS+'pf_tasks').get(),db.collection(NS+'pf_lists').get()]);
-   applyDoc(NS+'pf/meta',m.data());tq.docs.forEach(d=>d.exists&&applyDoc(NS+'pf_tasks/'+d.id,d.data()));lq.docs.forEach(d=>d.exists&&applyDoc(NS+'pf_lists/'+d.id,d.data()));
-   migrate();SYNC.on=true;autoDemo();flushSync()}
+   S.clean=0;applyDoc(NS+'pf/meta',m.data());tq.docs.forEach(d=>d.exists&&applyDoc(NS+'pf_tasks/'+d.id,d.data()));lq.docs.forEach(d=>d.exists&&applyDoc(NS+'pf_lists/'+d.id,d.data()));
+   migrate();const fix=dropDemo();if(SYNC.src==='cloud')nameFromAccount();SYNC.on=true;flushSync();
+   /* ждём, пока очищенное запишется: иначе первая подписка вернёт прежние записи */
+   if(fix)await Promise.race([Promise.all(Object.values(SYNC.chain)),new Promise(r=>setTimeout(r,5000))])}
   clearTimeout(slow);SYNC.status=SYNC.ro?'ro':'on';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();if(SYNC.src==='cloud')syncRoutes();
   const live=(path,d)=>{if(d.metadata&&d.metadata.hasPendingWrites)return false;return d.exists&&applyDoc(path,d.data())};
   db.doc(NS+'pf/meta').onSnapshot(d=>{if(live(NS+'pf/meta',d))softRender()},()=>{});
@@ -932,7 +941,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'');
 function adviceKey(){const n=curStage(),open=tasksOf(n).filter(x=>!closed(x.id)),act=open.filter(x=>['work','redo','sent'].includes(ts(x.id).st)),od=open.filter(x=>x.due<TODAY&&ts(x.id).st!=='sent');const cur=[...od,...act,...open.filter(x=>!act.includes(x))].find(x=>ts(x.id).st!=='sent')||open[0];return n+':'+(cur?cur.id+(cur.due<TODAY?'!':''):'review')}
 const adviceNew=()=>{try{return localStorage.getItem('pf-advice-seen')!==adviceKey()}catch(e){return false}};
 const adviceSeen=()=>{try{localStorage.setItem('pf-advice-seen',adviceKey())}catch(e){}document.querySelectorAll('.hdot').forEach(d=>d.remove())};
-const hello=()=>{const d=new Date(TODAY+'T12:00'),nm=S.profile&&S.profile.name||C.learner.name;return (window.PF_I18N&&PF_I18N.hello(d.getDate(),d.getMonth(),esc(nm)))||`Привет, ${esc(nm)} · ${d.getDate()} ${RM[d.getMonth()]}`};
+const hello=()=>{const d=new Date(TODAY+'T12:00'),nm=S.profile&&S.profile.name||'';return (window.PF_I18N&&PF_I18N.hello(d.getDate(),d.getMonth(),esc(nm)))||`Привет${nm?', '+esc(nm):'!'} · ${d.getDate()} ${RM[d.getMonth()]}`};
 function top(title,back,extra=''){const ctx=hello();
  return `<div class="hl">${back?`<button class="ib" data-back aria-label="Назад">${ic.back}</button>`:''}<div class="ht"><div class="hctx">${ctx}</div><div class="t">${title}</div></div></div>${extra}<button class="hsearch" data-search aria-label="Поиск по маршруту и рюкзаку" title="Поиск (${isMac?'⌘K':'Ctrl+K'})">${ic.search}<span class="hsl">Поиск по маршруту и рюкзаку…</span><kbd>${isMac?'⌘K':'Ctrl K'}</kbd></button><button class="addb" data-add aria-label="Добавить в рюкзак"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить</button><button class="hasst" data-chat aria-label="Ассистент${adviceNew()?' — есть новый совет':''}"><span class="howl">${owlSvg}</span><span class="hal">Ассистент</span>${adviceNew()?'<i class="hdot" aria-hidden="true"></i>':''}</button>`}
 const SIC=["<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "<rect x=\"3\" y=\"5\" width=\"15\" height=\"11\" rx=\"2\"/><path d=\"M7 12.5l1.6-4.5 1.6 4.5M7.6 11h2M13 8.5v4\"/><path d=\"M15.5 14.5l5.5 2-2.6 1-1 2.6z\"/>", "<circle cx=\"9\" cy=\"8\" r=\"3\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M3 20c1-4 4-6 6-6s5 2 6 6M15 14c3 0 5 2 6 5\"/>", "<path d=\"M4 18l5-6 4 3 7-9\"/><path d=\"M15 6h5v5\"/>", "<path d=\"M3 6h12v8H8l-3 3v-3H3z\"/><path d=\"M18 9h3v8h-2v3l-3-3h-5v-2\"/>", "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M7 13h6M7 16h4\"/><circle cx=\"16.5\" cy=\"14.5\" r=\"1.5\"/>", "<path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M7 11v5c2 2 8 2 10 0v-5\"/>", "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M12 10.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z\"/>", "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M9 9h6M9 12h6\"/><path d=\"M8.5 17.5c1-1.5 1.8-1.5 2.3 0s1.3 1.5 2.2-.2l1 .7h2\"/>"];
@@ -1271,15 +1280,9 @@ function attachSheet(id,done,slot){slot=slot==null||slot===''?undefined:+slot;co
  <button class="btn" style="margin-top:12px" id="atok">Добавить ссылку</button><button class="btn sec" style="margin-top:8px" data-close>Готово</button>`,el=>{
  el.querySelector('#atf').onchange=async e=>{await addFiles(id,e.target.files,slot);closeSheet();toast('Файл прикреплён');done&&done()};
  el.querySelector('#atok').onclick=()=>{const u=el.querySelector('#atu').value.trim();if(!/^https?:\/\//.test(u))return toast('Нужна ссылка, начинается с https://');const t=ts(id);t.files=t.files||[];if(t.files.length>=MAXF)return toast('Не больше '+MAXF+' документов');t.files.push({name:el.querySelector('#atn').value.trim()||sn||'Ссылка',url:u,date:TODAY,slot});if(t.st==='todo'){t.st='work';log('в работе',id+' '+task(id).title)}save();closeSheet();toast('Ссылка прикреплена');done&&done()}})}
-function demoDoc(i){const d=(X.demoDocs||{})[i.task];let b='';
- if(d&&d.table)b=`<div class="scroll"><table class="dt"><thead><tr>${d.table[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${d.foot?`<p class="small" style="margin:8px 0 0">${esc(d.foot)}</p>`:''}`;
- else if(d&&d.cert)b=`<div class="cert"><div class="small muted">Свидетельство об окончании курса</div><div class="bigt" style="margin:6px 0">${esc(d.cert)}</div><div>${esc(S.profile.name)} · ${fmt(i.date)}</div><div class="wm">ДЕМО</div></div>`;
- else if(d&&d.list)b=`<ul style="margin:0;padding-left:20px">${d.list.map(l=>`<li style="margin:3px 0">${esc(l)}</li>`).join('')}</ul>`;
- else b=`<div>${esc(i.note||'Демо: срок прошёл, задача считается сданной.')}</div>`;
- return `<div class="card" style="border-style:dashed"><div class="pill p-demo" style="margin-bottom:8px">демо-документ</div>${b}</div>`}
 function docSheet(iid){const i=S.items.find(z=>z.id===iid);if(!i)return;const fs=i.task?(ts(i.task).files||[]):[];
  sheet(`${i.kind==='cv'?`<h2>Черновик документа</h2><label class="small muted" for="cvtitle">Название документа</label><input class="fld" id="cvtitle" value="${esc(i.title)}" style="font-weight:700;margin-top:4px"><p class="small" id="cvst" style="color:var(--green);margin:6px 0 10px">${I.check} Сохранено в Рюкзаке, на полке «Мои работы». Изменения сохраняются сами.</p>`:`<h2>${esc(i.title)}</h2>`}<p class="small muted">${STAGES[i.s-1].city} · ${fmt(i.date)}${i.task?' · задача '+i.task:''}</p>
- ${i.kind==='cv'?(i.demo?'<div class="pill p-demo" style="margin-bottom:6px">собрано на демо-данных</div>':'')+cvDocBody(i):i.demo?demoDoc(i):''}
+ ${i.kind==='cv'?cvDocBody(i):''}
  ${fs.length?fileList(i.task,false):''}${i.url?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">Открыть <span class="xl">оригинал${XL}</span></a></p>`:''}
  ${!fs.length&&!i.url&&!i.demo&&i.kind!=='cv'?'<div class="empty">'+eArt('files')+'Файлы к этой работе не приложены</div>':''}
  ${i.task?`<button class="btn sec" style="margin-top:8px" data-go2="task-${i.task.replace('.','-')}">Открыть задачу</button>`:''}${i.kind==='cv'?'<button class="btn" style="margin-top:8px" data-close>Готово</button>':''}`,el=>{el.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>viewFile(x.dataset.view));bindCvDoc(el,i);const g=el.querySelector('[data-go2]');if(g)g.onclick=()=>{closeSheet();go(g.dataset.go2)}})}
@@ -1291,7 +1294,7 @@ function ctxText(){const n=curStage(),st=STAGES[n-1],h=location.hash.slice(1)||'
  else if(/^(stage|review)-/.test(h)){const k=+h.split('-')[1];scr=`Пользователь на экране этапа ${STAGES[k-1].city}: ${STAGES[k-1].goal}`}
  const docs=S.items.filter(i=>i.tab==='docs').map(i=>`- ${i.title}${i.demo?' (демо)':''}`).join('\n')||'нет';
  const p=S.profile;
- return `Цель пользователя: ${GOAL} (${C.goalLong}). Сегодня ${TODAY}. Пользователь: ${p.name}, ${C.learner.about}, языки: ${langStr()||'не указаны'}.${p.edu?' Образование: '+p.edu+'.':''}${p.skills?' Навыки на входе: '+p.skills+'.':''}
+ return `Цель пользователя: ${GOAL} (${C.goalLong}). Сегодня ${TODAY}. Пользователь: ${p.name||'имя не указано'}, ${C.learner.about}, языки: ${langStr()||'не указаны'}.${p.edu?' Образование: '+p.edu+'.':''}${p.skills?' Навыки на входе: '+p.skills+'.':''}
 Текущий этап ${n} из ${STAGES.length} — ${st.city}: ${st.goal}. Итоги ${st.to}.
 Задачи этапа:\n${tl}
 Документы в рюкзаке:\n${docs}
@@ -1314,26 +1317,25 @@ function chatSheet(prefill){S.chat=S.chat||[];
   goB.onclick=()=>{send();fit()};inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();fit()}};el.querySelector('.composer').onclick=e=>{if(e.target===e.currentTarget)inp.focus()};setTimeout(()=>inp.focus(),50)})}
 
 /* ---------- CV и письма ---------- */
-function cvFacts(withDemo){const done=T.filter(x=>ts(x.id).st==='done'&&(withDemo||!ts(x.id).demo));
- return done.map(x=>`- ${x.title}${x.course?' (сертификат)':''}: ${(withDemo&&DEMO[x.id])||x.res}${ts(x.id).demo?' [ДЕМО]':''}`).join('\n')||'пока нет зачтённых работ'}
-function cvSheet(){let kind='CV',lang='FR';const hasReal=T.some(x=>ts(x.id).st==='done'&&!ts(x.id).demo);
+function cvFacts(){const done=T.filter(x=>ts(x.id).st==='done');
+ return done.map(x=>`- ${x.title}${x.course?' (сертификат)':''}: ${x.res}`).join('\n')||'пока нет зачтённых работ'}
+function cvSheet(){let kind='CV',lang='FR';
  sheet(`<h2>Собрать CV или письмо</h2><p class="small muted">Ассистент соберёт черновик только из того, что подтверждено: профиль и зачтённые работы. Потом его можно править, обсудить или удалить.</p>
  <div class="tabs" id="cvk"><button class="tab on" data-k="CV">CV</button><button class="tab" data-k="Lettre de motivation">Письмо</button></div>
  <div class="tabs" id="cvl"><button class="tab on" data-l="FR">Français</button><button class="tab" data-l="EN">English</button></div>
  <label class="small" for="cvt">Под что: вакансия или программа</label><input class="fld" id="cvt" placeholder="Например: ${esc(C.cv.target)}">
- <label class="small row" style="margin-top:10px"><input type="checkbox" id="cvd" ${hasReal?'':'checked'}>Использовать демо-данные (только для проверки, документ будет помечен «ДЕМО»)</label>
  <div id="cvres"></div><button class="btn" style="margin-top:12px" id="cvgo">Собрать черновик</button><button class="btn sec" style="margin-top:8px" data-close>Отмена</button>`,el=>{
   el.querySelectorAll('#cvk .tab').forEach(b=>b.onclick=()=>{kind=b.dataset.k;el.querySelectorAll('#cvk .tab').forEach(z=>z.classList.toggle('on',z===b))});
   el.querySelectorAll('#cvl .tab').forEach(b=>b.onclick=()=>{lang=b.dataset.l;el.querySelectorAll('#cvl .tab').forEach(z=>z.classList.toggle('on',z===b))});
-  el.querySelector('#cvgo').onclick=async()=>{const tgt=el.querySelector('#cvt').value.trim()||C.cv.target,demo=el.querySelector('#cvd').checked,btn=el.querySelector('#cvgo');btn.disabled=true;btn.textContent='Ассистент собирает…';el.querySelector('#cvres').innerHTML='<div class="wait"><span class="owlw">'+owlThink+'</span><span>Ассистент собирает черновик из профиля и зачтённых работ. Обычно до 30 секунд.</span></div>';
+  el.querySelector('#cvgo').onclick=async()=>{const tgt=el.querySelector('#cvt').value.trim()||C.cv.target,btn=el.querySelector('#cvgo');btn.disabled=true;btn.textContent='Ассистент собирает…';el.querySelector('#cvres').innerHTML='<div class="wait"><span class="owlw">'+owlThink+'</span><span>Ассистент собирает черновик из профиля и зачтённых работ. Обычно до 30 секунд.</span></div>';
    const s=await sampler();if(!s){el.querySelector('#cvres').innerHTML='<div class="card">Ассистент сейчас недоступен.</div>';btn.disabled=false;btn.textContent='Собрать черновик';return}
    const p=S.profile;
    try{const r=await s(`Составь ${kind==='CV'?'CV на одну страницу':'lettre de motivation не длиннее страницы'} на языке: ${lang==='FR'?'французский':'английский'}. Цель документа: ${tgt}.
 Используй ТОЛЬКО факты ниже, ничего не выдумывай: никаких опытов работы, цифр и навыков, которых нет в фактах. Где данных не хватает — оставь пометку в квадратных скобках, например [указать город и даты].
-Профиль: имя ${p.name}; ${C.learner.cvAbout}; языки: ${langStr()||'[языки и уровни]'}${p.edu?'; образование: '+p.edu:''}${p.skills?'; навыки на входе: '+p.skills:''}.
-Подтверждённые работы и сертификаты:\n${cvFacts(demo)}
+Профиль: имя ${p.name||'[имя и фамилия]'}; ${C.learner.cvAbout}; языки: ${langStr()||'[языки и уровни]'}${p.edu?'; образование: '+p.edu:''}${p.skills?'; навыки на входе: '+p.skills:''}.
+Подтверждённые работы и сертификаты:\n${cvFacts()}
 Простой текст без markdown, разделы с заглавной строки.`,{modelTier:'default'});
-    const it={id:'cv'+Date.now(),tab:'docs',kind:'cv',title:`${kind==='CV'?'CV':'Lettre de motivation'} (${lang}) — ${tgt}`,text:r.text,s:curStage(),date:TODAY,demo:demo?1:0};
+    const it={id:'cv'+Date.now(),tab:'docs',kind:'cv',title:`${kind==='CV'?'CV':'Lettre de motivation'} (${lang}) — ${tgt}`,text:r.text,s:curStage(),date:TODAY};
     S.items.push(it);log('документ собран',it.title);save();closeSheet();toast('Черновик на полке «Мои работы»');if(location.hash==='#bag-docs')render();else go('bag-docs');setTimeout(()=>docSheet(it.id),300)}
    catch(e){el.querySelector('#cvres').innerHTML='<div class="card">Не получилось собрать. Попробуйте ещё раз.</div>';btn.disabled=false;btn.textContent='Собрать черновик'}}})}
 function cvDocBody(i){return `<div class="card cvdoc" id="cvtext">${esc(i.text)}</div>
@@ -1405,7 +1407,7 @@ function backpack(){const docs=S.items.filter(i=>i.tab==='docs'),port=docs.filte
  if(bpTab==='road'){body=only+'<div class="bpcols">'+STAGES.filter(s=>(!bpCur||s.n===cs)&&(Object.values(M).some(m=>m.s===s.n)||S.items.some(i=>i.tab==='road'&&i.s===s.n))).sort((a,b)=>(a.n===cs?-1:b.n===cs?1:a.n-b.n)).map(s=>{const ms=Object.entries(M).filter(([k,m])=>m.s===s.n);const own=S.items.filter(i=>i.tab==='road'&&i.s===s.n);return `<div class="card bpst" style="${scv(s.n)}"><div class="row"><span class="sic sm ${stStatus(s.n)}">${sIcon(s.n)}</span><h3 class="sp">${s.city}</h3>${s.n===cs?'<span class="pill p-work">текущий</span>':''}</div>${ms.map(([k,m])=>mRow(k,m)).join('')}${own.map(i=>`<div class="row" style="min-height:44px"><span class="pill">${i.kind}</span><span class="sp">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</span>${demoTag(i)}</div>`).join('')}</div>`}).join('')+'</div>'+(bpCur&&!(Object.values(M).some(m=>m.s===cs)||S.items.some(i=>i.tab==='road'&&i.s===cs))?emp('На этом отрезке пути материалов нет'):'')+`<button class="btn sec" id="addFind">+ Своя находка или черновик</button>`}
  const dv=bpCur?docs.filter(i=>i.s===cs):docs;
  if(bpTab==='docs')body=only+(C.sections.cv!==false?`<button class="btn pillb" id="mkcv" style="margin-bottom:10px">Собрать CV или письмо</button>`:'')+(dv.length?`<div class="tiles">${dv.slice().reverse().map(i=>{const cv=i.kind==='cv',ic=cv?'<path d="M6 3h12v18H6z"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 16c.8-2 2-3 3.5-3s2.7 1 3.5 3"/>':/сертификат|certificat/i.test(i.title)?'<circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/>':/таблиц|ответы|tableau|réponses/i.test(i.title)?'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>':'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>';return `<div class="tile doc"><button class="tbtn" data-doc="${i.id}"><span class="ty" style="background:${cv?'#E3E9F5':'#F3DDCF'};width:34px;height:34px"><svg viewBox="0 0 24 24" style="stroke:${cv?'#2E4C80':'#A64B24'}">${ic}</svg></span><span class="tt">${esc(i.title)}</span><span class="tm">${STAGES[i.s-1].city} · ${fmt(i.date)}${i.demo?' · демо':''}</span></button>${i.demo?'':`<label class="small row pf"><input type="checkbox" data-port="${i.id}" ${i.port?'checked':''}>В портфолио</label>`}</div>`}).join('')}</div>`:bpCur&&docs.length?emp('На этом этапе документов пока нет. Сними «Только текущий этап», чтобы увидеть все.'):'<div class="empty">'+eArt('docs')+'Зачтённые работы и сертификаты появятся здесь</div>');
-  if(bpTab==='port')body=port.length?`<div class="card">${port.map(i=>`<div class="row" style="min-height:48px"><span class="sp">${I.star}${esc(i.title)}</span><span class="small muted">${STAGES[i.s-1].city}</span></div>`).join('')}</div>`:`<div class="empty">${eArt('port')}Отметь в «Моих работах» то, что хочешь показывать. Демо сюда не попадает.</div>`;
+  if(bpTab==='port')body=port.length?`<div class="card">${port.map(i=>`<div class="row" style="min-height:48px"><span class="sp">${I.star}${esc(i.title)}</span><span class="small muted">${STAGES[i.s-1].city}</span></div>`).join('')}</div>`:`<div class="empty">${eArt('port')}Отметь в «Моих работах» то, что хочешь показывать.</div>`;
  return body}
 let nbTab='Заметки';
 const bpTabs=cur=>`<div class="bpt4" role="tablist" aria-label="Рюкзак">${[['road','В дорогу'],['docs','Документы'],['port','Портфолио'],['nb','Блокнот']].map(([k,t])=>`<button role="tab" aria-selected="${cur===k}" ${k==='nb'?'data-go="notebook"':`data-bp="${k}" data-gobp`}>${t}</button>`).join('')}</div>`;
@@ -1442,15 +1444,15 @@ function notebook(){const map={'Глоссарий':x=>x.type==='термин','
 const LANGS=['Английский','Французский','Русский','Польский','Испанский','Немецкий','Итальянский','другой'];
 function langs(){const p=S.profile;if(!p.langs){p.langs=[{lang:'Английский',level:p.eng||''},{lang:'Французский',level:''}]}return p.langs}
 const langStr=()=>langs().filter(l=>l.level).map(l=>l.lang+' '+l.level).join(', ');
-function profile(){const p=S.profile;return [top('Профиль',0),`<section class="sthead pfh"><button class="pav" id="pav" aria-label="${photo()?'Фото профиля':'Добавить фото'}" title="${photo()?'Фото профиля':'Добавить фото'}">${photo()?`<img src="${esc(photo())}" alt="">`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</button><div><span class="eyb">${C.learner.title}</span><h1>${esc(p.name)}</h1><div class="small muted">Цель: ${GOAL}</div><div class="gsum">${STAGES.length} этапов · ${C.period.label} · ${C.period.load}</div></div></section>
+function profile(){const p=S.profile;return [top('Профиль',0),`<section class="sthead pfh"><button class="pav" id="pav" aria-label="${photo()?'Фото профиля':'Добавить фото'}" title="${photo()?'Фото профиля':'Добавить фото'}">${photo()?`<img src="${esc(photo())}" alt="">`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</button><div><span class="eyb">${C.learner.title}</span><h1>${p.name?esc(p.name):'Как тебя зовут?'}</h1><div class="small muted">Цель: ${GOAL}</div><div class="gsum">${STAGES.length} этапов · ${C.period.label} · ${C.period.load}</div></div></section>
  ${cloudOn()?acctCard():`<div class="card"><h3>Где хранятся данные</h3><p class="small" style="margin:4px 0 0">${({on:'<b style="color:var(--green)">Общий маршрут.</b> Данные хранятся в Claude и одинаковы на всех устройствах. Их видят и меняют все, кому владелец дал права редактора. Изменения появляются у других сразу.',ro:'<b>Только просмотр.</b> Маршрут общий, но вносить изменения можно только с правами редактора — попроси владельца выдать их.',loading:'Подключаюсь к общему маршруту…',slow:'Общий маршрут пока не отвечает. Работаю с копией в этом браузере.',error:'Не удалось подключиться к общему маршруту. Данные сохраняются только в этом браузере.',empty:'Общий маршрут ещё не создан — его создаст владелец при первом входе.',local:window.PF_STANDALONE?'Данные хранятся только на этом устройстве и работают без интернета. Общий доступ с других устройств появится позже.':'Только этот браузер. Чтобы данные были общими и не терялись, открой PathFinder в Claude по приглашению владельца.'})[SYNC.status]||''}</p></div>`}
  ${routesCard()}
- <div class="card"><h3>Профиль путешественника</h3><div class="small" style="margin-bottom:4px">Языки и уровень CEFR</div>${langs().map((l,k)=>`<div class="row" style="gap:6px;margin-bottom:6px"><select class="fld" data-ll="${k}" aria-label="Язык" style="flex:1.4">${LANGS.map(v=>`<option ${l.lang===v?'selected':''}>${v}</option>`).join('')}</select><select class="fld" data-lv="${k}" aria-label="Уровень" style="flex:1">${['','A1','A2','B1','B2','C1','C2','родной'].map(v=>`<option value="${v}" ${l.level===v?'selected':''}>${v||'уровень'}</option>`).join('')}</select><button class="lrm" data-lrm="${k}" aria-label="Убрать язык">${I.close}</button></div>`).join('')}<button class="lnk" id="ladd">+ Добавить язык</button><label class="small" for="engu" style="display:block;margin-top:10px">Сертификат по английскому EF SET (по желанию)</label><input class="fld" id="engu" type="url" value="${esc(p.engUrl)}" placeholder="https://"><p class="small muted" style="margin:6px 0 0">Тест бесплатный, 50 минут: <a href="https://www.efset.org/english-certificate/" target="_blank" rel="noopener">efset.org</a></p><label class="small" for="pedu" style="display:block;margin-top:10px">Образование</label><textarea class="fld" id="pedu" placeholder="${esc(C.learner.eduHint||'')}">${esc(p.edu||'')}</textarea><label class="small" for="pskl" style="display:block;margin-top:8px">Навыки и опыт на входе</label><textarea class="fld" id="pskl" placeholder="Canva, Excel, подработки, волонтёрство, языки…">${esc(p.skills||'')}</textarea><p class="small muted" style="margin:6px 0 0">Изменения сохраняются сами. Из профиля и зачтённых работ ассистент собирает CV.</p></div>
+ <div class="card"><h3>Профиль путешественника</h3><label class="small" for="pnam">Имя</label><input class="fld" id="pnam" autocomplete="name" maxlength="60" value="${esc(p.name||'')}" style="margin-bottom:10px"><div class="small" style="margin-bottom:4px">Языки и уровень CEFR</div>${langs().map((l,k)=>`<div class="row" style="gap:6px;margin-bottom:6px"><select class="fld" data-ll="${k}" aria-label="Язык" style="flex:1.4">${LANGS.map(v=>`<option ${l.lang===v?'selected':''}>${v}</option>`).join('')}</select><select class="fld" data-lv="${k}" aria-label="Уровень" style="flex:1">${['','A1','A2','B1','B2','C1','C2','родной'].map(v=>`<option value="${v}" ${l.level===v?'selected':''}>${v||'уровень'}</option>`).join('')}</select><button class="lrm" data-lrm="${k}" aria-label="Убрать язык">${I.close}</button></div>`).join('')}<button class="lnk" id="ladd">+ Добавить язык</button><label class="small" for="engu" style="display:block;margin-top:10px">Сертификат по английскому EF SET (по желанию)</label><input class="fld" id="engu" type="url" value="${esc(p.engUrl)}" placeholder="https://"><p class="small muted" style="margin:6px 0 0">Тест бесплатный, 50 минут: <a href="https://www.efset.org/english-certificate/" target="_blank" rel="noopener">efset.org</a></p><label class="small" for="pedu" style="display:block;margin-top:10px">Образование</label><textarea class="fld" id="pedu" placeholder="${esc(C.learner.eduHint||'')}">${esc(p.edu||'')}</textarea><label class="small" for="pskl" style="display:block;margin-top:8px">Навыки и опыт на входе</label><textarea class="fld" id="pskl" placeholder="Canva, Excel, подработки, волонтёрство, языки…">${esc(p.skills||'')}</textarea><p class="small muted" style="margin:6px 0 0">Изменения сохраняются сами. Из профиля и зачтённых работ ассистент собирает CV.</p></div>
  <div class="card"><div class="row"><h3 class="sp">Режим нагрузки</h3><span class="pill p-todo">скоро</span></div><div class="tabs" aria-disabled="true">${['Обычный','Облегчённый','Половинный','Пауза'].map((l,k)=>`<button class="tab ${k===0?'on':''}" disabled>${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Можно будет снизить нагрузку на период (сессия, отпуск, завал на работе): внутренние сроки растянутся, жёсткие останутся на месте. Появится в следующих версиях.</p></div>
  <div class="card"><h3>Оформление</h3><div class="looks">${(window.PF_LOOKS||[]).filter(([id])=>window.PF_THEMES&&PF_THEMES[id]).map(([id,m])=>{const t=PF_THEMES[id],L=(window.PF_I18N&&PF_I18N.lang)||'ru',k=m==='dark'?1:0,c=t.colors||{},sw=t.dark?(t.swatch||[]):['bg','acc','card','ms'].map(x=>(c[x]||[])[k]).filter(Boolean),on=id===window.PF_LOOK&&(t.dark||document.documentElement.getAttribute('data-pf-dark')===(k?'1':'0'));return `<button class="look ${on?'on':''}" data-look="${id}" data-look-mode="${m}" aria-pressed="${on}"><span class="lsw">${sw.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span><b>${esc((t.name&&(t.name[L]||t.name.ru))||id)}${t.dark?'':` · <span>${k?'Тёмная':'Светлая'}</span>`}</b><small>${esc((n=>n&&(n[L]||n.ru))((t.modes&&t.modes[m])||t.note)||'')}</small></span></button>`}).join('')}</div><p class="small muted" style="margin:6px 0 0">Оформление меняет цвета, шрифты и картинки. Курс и ваши данные не меняются.</p></div>
  <div class="card"><h3>Язык интерфейса</h3><div class="tabs" role="group" aria-label="Язык интерфейса">${[['ru','Русский'],['en','English'],['fr','Français']].map(([l,t])=>`<button class="tab ${(window.PF_I18N?PF_I18N.lang:'ru')===l?'on':''}" data-lang="${l}" aria-pressed="${(window.PF_I18N?PF_I18N.lang:'ru')===l}" lang="${l}" data-noi18n>${t}</button>`).join('')}</div><p class="small muted" style="margin:0">Переводятся интерфейс и курс, если у курса есть перевод. Твои записи и внешние материалы остаются на своём языке. Выбор запоминается за тобой, пока не сменишь его здесь.</p></div>
  <div class="card"><h3>Подсказки</h3><p class="small" style="margin:4px 0 10px">Совы-подсказки на экранах и «Первые шаги» на главной.</p><button class="btn sec" id="resetTips">Показать подсказки заново</button></div>
- ${C.fresh?'':`<div class="card"><h3>Демо-данные</h3><p class="small" style="margin:4px 0 10px">Режим разработки: задачи с прошедшим сроком считаются сданными, этапы с прошедшей датой итогов — пройденными. Всё это помечено «демо» и не попадает в портфолио и CV.</p>${SYNC.on&&!SYNC.owner?'<p class="small muted" style="margin:0">Сбросить демо может только владелец маршрута: это изменит данные у всех.</p>':'<button class="btn sec" id="resetDemo">Сбросить демо</button>'}${sealSrc()?'<button class="btn sec" style="margin-top:8px" id="sealPrev">Печать финиша маршрута</button>':''}</div>`}`]}
+ ${!C.fresh&&sealSrc()?'<div class="card"><h3>Печать финиша маршрута</h3><button class="btn sec" style="margin-top:8px" id="sealPrev">Посмотреть</button></div>':''}`]}
 
 /* ---------- маршруты: список, загрузка файла от ИИ, выбор (route.js) ---------- */
 function routesCard(){const R=window.PF_ROUTE;if(!R)return '';const L=R.list(),c=L.find(r=>r.id===R.active)||L[0];
@@ -1625,7 +1627,7 @@ let lastNote=null;function noteSheet(taskId){let link=taskId&&task(taskId)?{s:ta
 const hist=[];
 function go(h){location.hash=h}
 function applyDue(){T.forEach(x=>{if(!x.due0)x.due0=x.due;const t=S.tasks[x.id];x.due=t&&t.dueOv?t.dueOv:x.due0})}
-window.__pf=()=>({STAGES,T,M,S,DEMO});
+window.__pf=()=>({STAGES,T,M,S});
 addEventListener('load',()=>{if(window.PF_I18N)PF_I18N.start()});
 /* ---------- раскладка «dash» (тема задаёт layout:'dash'): Главная, Маршрут и Рюкзак карточками-панелями ---------- */
 const LAYD=!!(window.PF_THEME&&PF_THEME.layout==='dash');
@@ -1666,7 +1668,7 @@ function bagRows(){const R=[];
 function backpackD(k){const F={road:'links',docs:'docs',port:'port'}[k],R=bagRows().filter(r=>r.f.split(' ').includes(F));
  const row=r=>{const inner=`<span class="d-ty ${r.ic}">${SV(SI[r.ic])}</span><span class="sp"><b>${esc(r.t)}</b><small>${esc(r.m)}</small></span>${SV(SI.chev,'d-chev')}`;return `<li data-q="${esc((r.t+' '+r.m).toLowerCase())}">${r.h?`<a href="${esc(r.h)}" target="_blank" rel="noopener">${inner}</a>`:`<button ${r.a||''}>${inner}</button>`}</li>`};
  const cv=k==='docs'&&C.sections.cv!==false?'<button class="btn pillb" id="mkcv" style="margin-bottom:10px">Собрать CV или письмо</button>':'';
- const empty={road:'Материалов пока нет.',docs:'Зачтённые работы и сертификаты появятся здесь.',port:'Отметь в «Моих работах» то, что хочешь показывать. Демо сюда не попадает.'}[k];
+ const empty={road:'Материалов пока нет.',docs:'Зачтённые работы и сертификаты появятся здесь.',port:'Отметь в «Моих работах» то, что хочешь показывать.'}[k];
  return cv+(R.length>6?`<label class="d-search">${SV(SI.search)}<input id="bpq" type="search" placeholder="Найти на полке…" aria-label="Найти на полке" autocomplete="off"></label>`:'')+(R.length?`<ul class="d-list card" id="bplist">${R.map(row).join('')}</ul><p class="d-none small muted" id="bpnone" hidden>Ничего не нашлось</p>`:`<div class="empty">${eArt(k==='port'?'port':'docs')}${empty}</div>`)+(k==='road'?'<button class="btn sec" id="addFind" style="margin-top:10px">+ Своя находка или черновик</button>':'')}
 function bindDash(){const $=s=>document.querySelectorAll(s);
  const flt=()=>{const q=(document.getElementById('bpq')||{}).value||'';const ql=q.trim().toLowerCase();let n=0;$('#bplist>li').forEach(li=>{const ok=!ql||li.dataset.q.includes(ql);li.hidden=!ok;if(ok)n++});const z=document.getElementById('bpnone');if(z)z.hidden=!!n};
@@ -1698,6 +1700,7 @@ function bind(h){const $=s=>document.querySelectorAll(s);if(LAYD)bindDash();
  $('[data-chat]').forEach(x=>x.onclick=()=>{adviceSeen();chatSheet()});
  const mkc=document.getElementById('mkcv');if(mkc)mkc.onclick=cvSheet;
  $('[data-rec]').forEach(c=>c.onchange=()=>{S.recur=S.recur||{};S.recur[c.dataset.rec]=c.checked;if(c.checked)log('сделано',c.closest('.li').querySelector('.t1').textContent+' (неделя)');save();render()});
+ const pn=document.getElementById('pnam');if(pn)pn.onchange=()=>{S.profile.name=pn.value.trim();save();toast('Сохранено ✓');render()};
  const pe=document.getElementById('pedu');if(pe){pe.onchange=()=>{S.profile.edu=pe.value.trim();save();toast('Сохранено ✓')};document.getElementById('pskl').onchange=e=>{S.profile.skills=e.target.value.trim();save();toast('Сохранено ✓')}}
  $('[data-tip]').forEach(x=>x.onclick=()=>{S.tips=S.tips||{};S.tips[x.dataset.tip]=1;save();x.closest('.tip').remove()});
  $('[data-fshide]').forEach(x=>x.onclick=()=>{S.fs=S.fs||{};S.fs.hide=1;save();render()});
@@ -1733,17 +1736,15 @@ function bind(h){const $=s=>document.querySelectorAll(s);if(LAYD)bindDash();
   $('[data-lv]').forEach(x=>x.onchange=()=>{const l=langs()[+x.dataset.lv];l.level=x.value;if(l.lang==='Английский')S.profile.eng=x.value;save();toast('Сохранено ✓')});
   $('[data-lrm]').forEach(x=>x.onclick=()=>{langs().splice(+x.dataset.lrm,1);save();render();toast('Сохранено ✓')});
   document.getElementById('engu').onchange=e=>{S.profile.engUrl=e.target.value.trim();save();toast('Сохранено ✓')}}
- const sp=document.getElementById('sealPrev');if(sp)sp.onclick=()=>sheet(`<h2>Печать финиша</h2><p class="small muted">Ставится на Главной и на последнем этапе, когда пройден весь маршрут. Язык печати меняется вместе с языком интерфейса.</p>${C.art.finish?`<img class="finbig" src="${IMG(C.art.finish)}" alt="" aria-hidden="true">`:''}${sealTag('sealbig')}`);const rd=document.getElementById('resetDemo');if(rd)rd.onclick=()=>sheet(`<h2>Сбросить демо?</h2><p>Демо-записи удалятся, задачи с демо вернутся в «не начата». Ваши собственные записи останутся.${SYNC.on?' <b>Маршрут общий — демо исчезнет у всех.</b>':''}</p><button class="btn" id="yes">Сбросить</button><button class="btn sec" style="margin-top:8px" data-close>Отмена</button>`,el=>el.querySelector('#yes').onclick=()=>{
-  T.forEach(x=>{const t=ts(x.id);if(t.demo){S.tasks[x.id]={st:'todo',steps:x.steps.map(()=>false),subs:t.subs.filter(s=>!s.demo)}}});
-  S.items=S.items.filter(i=>!i.demo);S.notes=S.notes.filter(i=>!i.demo);S.journal=S.journal.filter(i=>!i.demo);for(const k in S.reviews)if(S.reviews[k].demo)delete S.reviews[k];S.read={};
-  save();closeSheet();toast('Демо сброшено');go('home');render()})}
-autoDemo();save();
+ const sp=document.getElementById('sealPrev');if(sp)sp.onclick=()=>sheet(`<h2>Печать финиша</h2><p class="small muted">Ставится на Главной и на последнем этапе, когда пройден весь маршрут. Язык печати меняется вместе с языком интерфейса.</p>${C.art.finish?`<img class="finbig" src="${IMG(C.art.finish)}" alt="" aria-hidden="true">`:''}${sealTag('sealbig')}`);}
+dropDemo();save();
 /* ---- аккаунт (Firebase, cloud/): вход через Google или по почте с паролем. Без входа всё как раньше — в этом браузере.
    Firebase грузится, только когда человек входит или уже входил на этом устройстве (флаг pf-cloud). ---- */
 const CLOUD={api:null,user:null,p:null,known:false};
 const cloudOn=()=>!!window.PF_FIREBASE&&!(window.claude&&window.claude.use);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-function cloudReset(){try{localStorage.removeItem(KEY);localStorage.removeItem('pf-cloud')}catch(e){}location.reload()}
+/* после выхода на устройстве не остаётся ничего от прошлого человека: ни прогресса по всем маршрутам, ни его маршрутов — иначе они ушли бы в следующий аккаунт */
+function cloudReset(){try{Object.keys(localStorage).filter(k=>k.startsWith('pathfinder-v3')||k==='pf-cloud'||k==='pf-route'||k==='pf-routes'||k.startsWith('pf-route:')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
 function cloudLoad(){if(CLOUD.p)return CLOUD.p;
  CLOUD.p=import('./cloud/firebase.js').then(m=>{const api=m.start(window.PF_FIREBASE,{emulator:lsGet('pf-emu')});CLOUD.api=api;
   api.onUser(u=>{const was=CLOUD.known?!!CLOUD.user:lsGet('pf-cloud')==='1';CLOUD.known=true;CLOUD.user=u;
@@ -1770,10 +1771,10 @@ function loginSheet(mode){mode=mode||'in';const up=mode==='up';cloudLoad().catch
   const run=async f=>{err('');busy(true);try{const api=await cloudLoad();await f(api);done()}catch(e){busy(false);if(e&&e.code)err(authErr(e));else err('Не удалось загрузить вход. Проверьте интернет.')}};
   el.querySelector('#gIn').onclick=()=>run(api=>api.google());
   el.querySelector('#aMode').onclick=()=>loginSheet(up?'in':'up');
-  el.querySelector('#aForm').onsubmit=ev=>{ev.preventDefault();const m=el.querySelector('#aMail').value.trim(),pw=el.querySelector('#aPw').value;if(!m)return err('Введите почту.');if(pw.length<6)return err(up?'Пароль слишком короткий: нужно не меньше 6 символов.':'Введите пароль.');const nm=up?el.querySelector('#aName').value.trim():'';run(api=>up?api.emailUp(m,pw,nm):api.emailIn(m,pw))};
+  el.querySelector('#aForm').onsubmit=ev=>{ev.preventDefault();const m=el.querySelector('#aMail').value.trim(),pw=el.querySelector('#aPw').value;if(!m)return err('Введите почту.');if(pw.length<6)return err(up?'Пароль слишком короткий: нужно не меньше 6 символов.':'Введите пароль.');const nm=up?el.querySelector('#aName').value.trim():'';run(async api=>{if(!up)return api.emailIn(m,pw);await api.emailUp(m,pw,nm);if(nameFromAccount(nm))save()})};
   const fg=el.querySelector('#aForgot');if(fg)fg.onclick=async()=>{const m=el.querySelector('#aMail').value.trim();if(!m){err('Введите почту, и мы пришлём ссылку для нового пароля.');el.querySelector('#aMail').focus();return}busy(true);try{const api=await cloudLoad();await api.reset(m);err('Письмо со ссылкой для нового пароля отправлено. Проверьте почту.',true)}catch(e){err(authErr(e))}busy(false)};
  })}
-function logoutSheet(){sheet(`<h2>Выйти из аккаунта?</h2><p>Маршрут останется в аккаунте: войдите снова, и он вернётся. На этом устройстве после выхода будут демо-данные.</p><button class="btn" id="yes">Выйти</button><button class="btn sec" style="margin-top:8px" data-close>Отмена</button>`,el=>el.querySelector('#yes').onclick=async()=>{el.querySelector('#yes').disabled=true;try{clearTimeout(SYNC.t);flushSync();await Promise.race([Promise.all(Object.values(SYNC.chain)),new Promise(r=>setTimeout(r,3000))]);await CLOUD.api.out()}catch(e){}cloudReset()})}
+function logoutSheet(){sheet(`<h2>Выйти из аккаунта?</h2><p>Маршрут останется в аккаунте: войдите снова, и он вернётся. На этом устройстве после выхода приложение откроется с начала.</p><button class="btn" id="yes">Выйти</button><button class="btn sec" style="margin-top:8px" data-close>Отмена</button>`,el=>el.querySelector('#yes').onclick=async()=>{el.querySelector('#yes').disabled=true;try{clearTimeout(SYNC.t);flushSync();await Promise.race([Promise.all(Object.values(SYNC.chain)),new Promise(r=>setTimeout(r,3000))]);await CLOUD.api.out()}catch(e){}cloudReset()})}
 /* фото профиля: своё (квадрат 256 px прямо в данных профиля) или из аккаунта Google */
 const photo=()=>S.profile.photo||(CLOUD.user&&CLOUD.user.photo)||'';
 function avatarData(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(img.width,img.height),N=256,c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,N,N);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
