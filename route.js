@@ -50,7 +50,7 @@ function toCourse(r){const out={},dn={};
    crit:t.criteria,proof:t.proof,mat:t.materials,due:t.due,hard:t.hard?1:undefined,h:t.hours,mode:t.mode,course:t.course?1:undefined,gives:t.gives}});
  const mats={};r.materials.forEach(m=>{mats[m.id]={t:m.title,u:m.url||undefined,l:m.lang||'',s:m.stage||0,body:m.body||undefined}});
  return clone({id:r.id,version:r.version,lang:r.lang,mode:'deadline',title:r.title,goal:r.goal,goalLong:r.goalLong||r.goal,domain:r.domain||'',
-  finish:r.finish,period:r.period,learner:r.learner,mascot:'owl',
+  finish:r.finish,period:r.period,learner:r.learner,mascot:'owl',guide:r.guide,
   art:{stages:r.stages.map(s=>s.art||'')},sections:r.sections,cv:r.cv,askHint:r.askHint||undefined,
   stages:r.stages.map((s,i)=>({n:i+1,city:s.title,what:s.what||'',from:s.from,to:s.to,goal:s.goal||'',topics:s.topics||[],result:s.result||'',note:s.note||undefined})),
   short:r.stages.map(s=>s.short||s.title),hard:r.hardDates.map(h=>({d:h.date,t:h.title})),weekh:r.weekHours||{},

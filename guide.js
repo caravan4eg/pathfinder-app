@@ -1,0 +1,220 @@
+/* =====================================================================
+   PathFinder · ЗНАКОМСТВО С СОВОЙ
+   Четыре вопроса → черновик маршрута с объяснением → «Начать» / «Поправить».
+   Живого ИИ здесь нет: сова подгоняет проверенную основу (base-*.js) под
+   ответы по правилам, поэтому нигде не написано «составлено ИИ».
+   PF_GUIDE.build(ans, today) — чистая функция: ответы → маршрут + объяснения.
+   PF_GUIDE.screen(ctx)       — экран; ctx даёт оболочка (index.html).
+   ===================================================================== */
+(function(){
+const LG={ru:0,en:1,fr:2},DAY=864e5;
+const lang=()=>(window.PF_I18N&&PF_I18N.lang)||'ru';
+const tx=(a,l)=>a[LG[l||lang()]];
+const L=(ru,en,fr)=>tx([ru,en,fr]);
+const at=s=>new Date(s+'T12:00:00Z');
+const add=(s,n)=>new Date(at(s).getTime()+Math.round(n)*DAY).toISOString().slice(0,10);
+const diff=(a,b)=>Math.round((at(b)-at(a))/DAY);
+const LOC={ru:'ru-RU',en:'en-GB',fr:'fr-FR'};
+const fd=(s,l,o)=>at(s).toLocaleDateString(LOC[l||lang()],Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'long'}));
+const fy=(s,l)=>fd(s,l,{day:'numeric',month:'long',year:'numeric'}).replace(' г.','');
+const num=v=>{const s=String(Math.round(v*10)/10);return lang()==='en'?s:s.replace('.',',')};
+const plr=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const wks=n=>L(`${n} ${plr(n,'неделя','недели','недель')}`,`${n} ${n===1?'week':'weeks'}`,`${n} ${n>1?'semaines':'semaine'}`);
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+L(' и ',' and ',' et ')+a[a.length-1];
+
+/* ---------- вопросы ---------- */
+const GOALS=[
+ {id:'alternance',ready:1,t:['Контракт alternance','Apprenticeship contract (alternance)','Contrat d’alternance'],s:['Работы для портфолио, отклики, договор','Portfolio work, applications, contract','Portfolio, candidatures, contrat']},
+ {id:'seo',t:['SEO','SEO','SEO']},{id:'social',t:['Соцсети','Social media','Réseaux sociaux']},{id:'data',t:['Аналитика','Analytics','Analyse de données']},
+ {id:'other',t:['Другая тема','Another topic','Un autre sujet']}];
+const HAVE=[
+ {id:'ga',t:['Google Analytics','Google Analytics','Google Analytics'],c:['GA4','GA4','GA4']},
+ {id:'seo',t:['Основы SEO','SEO basics','Bases du SEO'],c:['SEO','SEO','SEO']},
+ {id:'ads',t:['Google Ads','Google Ads','Google Ads'],c:['Google Ads','Google Ads','Google Ads']},
+ {id:'social',t:['Веду соцсети','I run social media accounts','Je gère des réseaux sociaux']},
+ {id:'cv',t:['CV и LinkedIn готовы','CV and LinkedIn are ready','CV et LinkedIn prêts']},
+ {id:'talk',t:['Есть опыт собеседований','I have interview experience','J’ai déjà passé des entretiens']},
+ {id:'school',t:['Место в учебной программе есть','I have a place in a programme','J’ai une place dans une formation']}];
+const HOURS=[3,5,8,12];
+const DUE=[
+ {id:'sept',t:['К началу учёбы в сентябре','By the start of classes in September','Pour la rentrée de septembre']},
+ {id:'fast',t:['Как можно скорее','As soon as possible','Le plus vite possible'],s:['Оставлю только обязательное','I will keep only the essentials','Je ne garde que l’essentiel']},
+ {id:'free',t:['Без срока, в своём темпе','No deadline, at my own pace','Sans échéance, à mon rythme']}];
+/* к какому сентябрю: после 1 июля до ближайшего уже не успеть */
+const target=today=>{const y=+today.slice(0,4);return (today.slice(5)>'07-01'?y+1:y)+'-08-31'};
+
+/* ---------- правила: ответы → маршрут ---------- */
+function build(ans,today){
+ const B=window.PF_BASES[ans.goal]||window.PF_BASES.alternance,known=new Set(ans.have||[]),off=new Set(ans.off||[]),stay=new Set(ans.on||[]),pace=ans.hours||5;
+ const hOf=t=>t.hKnown&&known.has(t.hKnown[0])?t.hKnown[1]:t.h;
+ /* окно приёма заявок: нужно, только если места в программе ещё нет; за три дня до конца приёма на него уже не успеть */
+ const win=known.has('school')?null:(B.windows||[]).find(w=>add(today,3)<=w.close)||null;
+ const missed=!known.has('school')&&win&&win.id!=='main';
+ const all=B.stages.map(s=>Object.assign({},s,{tasks:s.tasks.filter(t=>!(t.skip&&known.has(t.skip)))}));
+ const tgt=ans.due==='sept'?target(today):null,dropped=new Set();
+ if(ans.due==='fast')all.forEach(s=>s.tasks.forEach(t=>{if(t.cut&&!stay.has(t.k))dropped.add(t.k)}));
+ let P=plan();
+ if(tgt&&P.finish>tgt)for(const t of all.flatMap(s=>s.tasks).filter(t=>t.cut&&!off.has(t.k)&&!stay.has(t.k)).sort((a,b)=>a.cut-b.cut)){dropped.add(t.k);P=plan();if(P.finish<=tgt)break}
+
+ function plan(){
+  let st=all.map(s=>Object.assign({},s,{tasks:s.tasks.filter(t=>!off.has(t.k)&&!dropped.has(t.k)).map(t=>Object.assign({},t,{hrs:hOf(t)}))}));
+  const applyT=st.flatMap(s=>s.tasks).find(t=>t.apply);let moved=false,out;
+  if(applyT&&win){
+   st.forEach(s=>s.tasks=s.tasks.filter(t=>t!==applyT));
+   /* этап для подачи: лучше начатый, когда приём уже открыт, иначе любой, который захватывает окно, иначе последний */
+   const late=[add(win.close,-4),today].sort()[1],place=()=>{let any=null;for(let i=st.findIndex(s=>s.k==='file');i<st.length;i++){
+     const c=st.map((s,j)=>j===i?Object.assign({},s,{tasks:s.k==='file'?s.tasks.concat(applyT):[applyT].concat(s.tasks)}):s),r=lay(c),q=r.stages.find(s=>s.tasks.some(t=>t.apply));
+     const fits=q.from<=late&&q.to>=add(win.open,2);if(fits&&q.from>=add(win.open,-3))return {r,q};
+     if(fits&&!any||i===st.length-1&&!any)any={r,q}}return any};
+   out=place();
+   /* до досье дойдём, когда приём уже заканчивается, — ставим его сразу после старта, а если и так поздно, то первым */
+   for(const pos of [1,0])if(out.q.from>late){const i=st.findIndex(s=>s.k==='file');if(i<=pos)continue;st.splice(pos,0,st.splice(i,1)[0]);moved=true;out=place()}
+   out=out.r}
+  else out=lay(st);
+  out.moved=moved;return out}
+ function lay(src){
+  const st=src.filter(s=>s.tasks.length);let cur=0,from=0;const res=[];
+  st.forEach((s,i)=>{const h=s.tasks.reduce((a,t)=>a+t.hrs,0),last=i===st.length-1;
+   cur=Math.max(cur+h/pace*7,from+Math.max(3,s.minDays||0));let end=Math.round(cur);
+   const w=win&&s.tasks.some(t=>t.apply)?win:null;
+   if(w){const min=diff(today,add(w.open,2))+1;if(end<min&&last)cur=end=min}
+   /* без места в программе контракт не подписать: ждём ответов программ */
+   if(last&&win){const m=diff(today,add(win.answer,14))+1;if(end<m)cur=end=m}
+   const a=add(today,from),b=add(today,end-1);let acc=0;
+   const tasks=s.tasks.map(t=>{acc+=t.hrs;let due=add(a,Math.max(0,Math.ceil(acc/h*(end-from))-1));if(due>b)due=b;
+    if(t.apply&&w){const lo=add(w.open,2),hi=add(w.close,-5);if(due<lo)due=lo;if(due>hi)due=[w.close,hi>add(a,1)?hi:add(a,1)].sort()[0];if(due>b)due=b}
+    if(t.lock)due=b;
+    return Object.assign({},t,{due})});
+   tasks.sort((x,y)=>x.due<y.due?-1:x.due>y.due?1:0);
+   res.push(Object.assign({},s,{from:a,to:b,h,tasks}));from=end});
+  const hours=res.reduce((a,s)=>a+s.h,0);
+  return {stages:res,finish:res[res.length-1].to,hours}}
+ return {base:B,ans,today,plan:P,win,missed,known,off,dropped,target:tgt,all,pace,notes:notes()};
+
+ /* ---------- почему маршрут такой: сова объясняет ---------- */
+ function notes(){const N=[],n=Math.ceil(P.hours/pace),f=fy(P.finish),byAns=win&&P.finish===add(win.answer,14);
+  const wait=win&&byAns;
+  N.push(wait?L(`Финиш ${f}. Работы на ${wks(n)} по ${pace} ч, но без места в программе контракт не подписать, а программы отвечают с ${fd(win.answer)}. Получишь место раньше, закончишь раньше.`,
+    `You finish on ${f}. There are ${wks(n)} of work at ${pace} h a week, but you need a place in a programme to sign, and programmes reply from ${fd(win.answer)}. A place sooner means an earlier finish.`,
+    `Fin le ${f}. Il y a ${wks(n)} de travail à ${pace} h, mais il faut une place en formation pour signer, et les réponses arrivent à partir du ${fd(win.answer)}. Une place plus tôt, et tu finis plus tôt.`)
+   :L(`Финиш ${f}: всего около ${Math.round(P.hours)} ч, у тебя ${pace} ч в неделю. На последний этап даю не меньше шести недель: компании отвечают не сразу.`,
+    `You finish on ${f}: about ${Math.round(P.hours)} h in total, and you have ${pace} h a week. The last stage gets at least six weeks, because companies take time to reply.`,
+    `Fin le ${f} : environ ${Math.round(P.hours)} h au total, et tu as ${pace} h par semaine. La dernière étape dure au moins six semaines, car les entreprises ne répondent pas tout de suite.`));
+  const cs=HAVE.filter(x=>x.c&&known.has(x.id)).map(x=>tx(x.c));
+  if(cs.length)N.push(known.has('ads')&&cs.length===1&&dropped.has('camp')?L('Рекламу убрала: ты её уже знаешь.','I removed advertising: you already know it.','J’ai retiré la publicité : tu la connais déjà.')
+   :L(`${cs.length>1?'Курсы':'Курс'} ${join(cs)} убрала: это ты уже знаешь. Практические работы остались, их показывают работодателю.`,`I removed the ${join(cs)} course${cs.length>1?'s':''}: you already know this. The practical work stays, because employers want to see it.`,`J’ai retiré ${cs.length>1?'les cours':'le cours'} ${join(cs)} : tu connais déjà. Les travaux pratiques restent, car on les montre aux employeurs.`));
+  const less=[];if(known.has('cv'))less.push(L('CV осталось только обновить','your CV only needs an update','le CV est seulement à actualiser'));if(known.has('social'))less.push(L('задачу про посты убрала','the posting task is gone','la tâche sur les publications est retirée'));if(known.has('talk'))less.push(L('пробные собеседования убрала','mock interviews are gone','les entretiens d’entraînement sont retirés'));if(known.has('school'))less.push(L('подачи в школы нет, место уже есть','no school applications, you already have a place','pas de candidatures aux écoles, tu as déjà une place'));
+  if(less.length){const s=join(less);N.push(s[0].toUpperCase()+s.slice(1)+'.')}
+  if(!known.size)N.push(L('Начинаем с основ: каждая тема идёт от короткого курса к работе, которую можно показать.','We start from the basics: each topic goes from a short course to work you can show.','On part des bases : chaque sujet va d’un cours court à un travail à montrer.'));
+  const ap=P.stages.flatMap(s=>s.tasks).find(t=>t.apply);
+  if(ap&&win)N.push((missed?L(`На основной приём в M1 на Mon Master уже не успеть. Остаётся дополнительный, с ${fd(win.open)} по ${fd(win.close)}, и школы со своим набором.`,`It is too late for the main Mon Master round for M1. The extra round runs from ${fd(win.open)} to ${fd(win.close)}, and some schools recruit on their own dates.`,`Il est trop tard pour la phase principale de Mon Master. Il reste la phase complémentaire, du ${fd(win.open)} au ${fd(win.close)}, et les écoles qui recrutent à leurs propres dates.`)
+   :L(`Заявки в M1 через Mon Master принимают с ${fd(win.open)} по ${fd(win.close)}, твои поставила на ${fd(ap.due)}.`,`Mon Master takes M1 applications from ${fd(win.open)} to ${fd(win.close)}, I set yours for ${fd(ap.due)}.`,`Mon Master accepte les candidatures en M1 du ${fd(win.open)} au ${fd(win.close)}, j’ai prévu les tiennes pour le ${fd(ap.due)}.`))
+   +(P.moved?L(' Досье поставила в начало, чтобы успеть.',' I moved your application file to the start so you make it.',' J’ai placé le dossier au début pour être dans les temps.'):'')
+   +L(' У других школ даты свои, проверь их в задаче про программы.',' Other schools have their own dates: check them in the programmes task.',' Les autres écoles ont leurs dates : vérifie-les dans la tâche sur les formations.'));
+  const cut=all.flatMap(s=>s.tasks).filter(t=>dropped.has(t.k)&&!off.has(t.k)).map(t=>'«'+tx(t.title)+'»');
+  if(tgt){const gap=Math.floor(diff(P.finish,tgt)/7);
+   if(P.finish>tgt){const need=HOURS.find(h=>h>pace&&build(Object.assign({},ans,{hours:h}),today).plan.finish<=tgt);
+    N.push(L(`К ${fd(tgt)} при ${pace} ч в неделю не успеть, говорю честно.`,`At ${pace} h a week you will not make it by ${fd(tgt)}, to be honest.`,`À ${pace} h par semaine, ce ne sera pas prêt pour le ${fd(tgt)}, je préfère le dire.`)+(need?L(` Получится, если найдёшь ${need} ч.`,` It works if you can find ${need} h.`,` C’est possible avec ${need} h.`):''))}
+   else if(gap>=2)N.push(L(`До сентября остаётся запас: ${wks(gap)}. Пригодится на сессию, болезнь и отдых.`,`That leaves ${wks(gap)} to spare before September, for exams, illness and rest.`,`Il reste ${wks(gap)} de marge avant septembre, pour les examens, les imprévus et le repos.`))}
+  if(cut.length)N.push((ans.due==='fast'||P.finish>tgt?L('Оставила только главное, убрала: ','I kept only the essentials and removed: ','J’ai gardé l’essentiel et retiré : '):L('Чтобы уложиться в срок, убрала необязательное: ','To meet the deadline, I removed optional tasks: ','Pour tenir l’échéance, j’ai retiré du facultatif : '))+join(cut)+L('. Вернуть можно в «Поправить».','. You can bring them back under Adjust.','. Tu peux les remettre avec « Ajuster ».'));
+  return N}
+}
+
+/* ---------- черновик → файл маршрута (тот же формат, что docs/route-for-ai.md), сразу с EN и FR ---------- */
+function toRoute(b){const B=b.base,P=b.plan,D={en:{},fr:{}},src=window.PF_ROUTE.builtinFile(),TR=window.PF_COURSE_I18N_BUILTIN||{};
+ const T=a=>{for(const l of ['en','fr'])if(a[LG[l]]!==a[0])D[l][a[0]]=a[LG[l]];return a[0]};
+ const old=s=>{if(typeof s==='string')for(const l of ['en','fr'])if(TR[l]&&TR[l][s])D[l][s]=TR[l][s];return s};
+ const use=new Set(P.stages.flatMap(s=>s.tasks.flatMap(t=>t.mat||[]))),stOf=id=>P.stages.findIndex(s=>s.tasks.some(t=>(t.mat||[]).includes(id)))+1;
+ const materials=B.reuse.filter(id=>use.has(id)).map(id=>{const m=src.materials.find(x=>x.id===id);return {id,title:old(m.title),url:m.url,lang:m.lang,body:old(m.body),stage:stOf(id)}})
+  .concat(B.materials.filter(m=>use.has(m.id)).map(m=>({id:m.id,title:T(m.title),url:m.url,lang:m.lang,body:m.body&&T(m.body),stage:stOf(m.id)})));
+ const sh={day:'numeric',month:'short',year:'numeric'},per=l=>[b.today,P.finish].map(d=>fd(d,l,sh).replace(' г.','')).join(' — ');
+ const tasks=[];P.stages.forEach((s,i)=>s.tasks.forEach((t,j)=>tasks.push({id:(i+1)+'.'+(j+1),stage:i+1,order:j+1,key:!!t.key,type:t.type,title:T(t.title),
+  why:T(t.why||['Пройти внешний курс и получить сертификат.','Take an external course and get a certificate.','Suivre un cours externe et obtenir un certificat.']),
+  result:T(t.result||['Сертификат об окончании курса.','Course completion certificate.','Certificat de fin de cours.']),
+  steps:(t.steps||[]).map(([a,h])=>({title:T(a),how:T(h)})),
+  criteria:(t.criteria||[['Сертификат с именем и датой лежит в рюкзаке','A certificate with your name and date is in the backpack','Un certificat avec ton nom et la date est dans le sac à dos']]).map(T),
+  proof:t.key||t.course?'req':'opt',materials:t.mat||[],due:t.due,hours:t.hrs,mode:t.real?'реальная':'учебная',course:t.course?true:undefined,gives:t.gives&&T(t.gives)})));
+ const rnd=Math.random().toString(36).slice(2,6),h=b.pace;
+ const hard=[];if(b.win&&P.stages.some(s=>s.tasks.some(t=>t.apply))){hard.push({date:b.win.open,title:T(['Mon Master: открыт приём заявок','Mon Master: applications open','Mon Master : ouverture des candidatures'])},{date:b.win.close,title:T(['Mon Master: последний день заявок','Mon Master: last day to apply','Mon Master : dernier jour de candidature'])})}
+ return JSON.parse(JSON.stringify({format:'pathfinder-route',formatVersion:1,id:B.id+'-'+b.today.replace(/-/g,'')+'-'+rnd,version:1,lang:'ru',
+  title:T(B.title),goal:T(B.goal),goalLong:T(B.goalLong),domain:T(B.domain),finish:{label:T(B.finish),date:P.finish},
+  period:{label:T(['ru','en','fr'].map(per)),load:T([`${h} ч в неделю`,`${h} h per week`,`${h} h par semaine`])},
+  learner:{name:'',title:T(['Путешественник','Traveller','Voyageur']),about:T(['ищет alternance в цифровом маркетинге во Франции','looking for a digital marketing apprenticeship in France','cherche une alternance en marketing digital en France']),gen:'кандидата на alternance',cvAbout:T(['ищет alternance в цифровом маркетинге','looking for a digital marketing apprenticeship','cherche une alternance en marketing digital']),eduHint:T(['Программа, школа, годы учёбы','Programme, school, years','Formation, école, années'])},
+  sections:{docs:true,portfolio:true,cv:true},cv:{target:T(B.cv)},
+  stages:P.stages.map(s=>({title:T(s.title),short:T(s.short||s.title),what:T(s.what),from:s.from,to:s.to,goal:T(s.goal),topics:s.topics.map(T),result:T(s.result),art:s.art})),
+  hardDates:hard,materials,tasks,recurring:[],
+  glossary:src.glossary.map(g=>({en:g.en,fr:g.fr,ru:g.ru,text:old(g.text),section:old(g.section)})),
+  i18n:D,
+  /* из чего собрано: по этим ответам сова сможет пересобрать маршрут */
+  guide:{base:B.id,baseVersion:B.version,answers:b.ans,built:b.today}}))}
+
+/* ---------- экран ---------- */
+const SK='pf-guide';let G=null;
+const fresh=()=>({step:1,goal:'',have:[],hours:0,due:'',off:[],on:[],edit:0});
+function load(){if(G)return G;try{G=JSON.parse(sessionStorage.getItem(SK))}catch(e){}if(!G||!G.step)G=fresh();return G}
+const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify(G))}catch(e){}};
+const reset=()=>{G=fresh();try{sessionStorage.removeItem(SK)}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opt=(attr,on,t,s,tag)=>`<button class="gd-o ${on?'on':''}" ${attr} aria-pressed="${!!on}"><span class="gd-ot"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span>${tag?`<span class="gd-tag">${esc(tag)}</span>`:''}</button>`;
+const talk=(img,h,p)=>`<div class="gd-owl">${img}<div class="gd-bub"><h1 id="gdh" tabindex="-1">${esc(h)}</h1>${p?`<p>${esc(p)}</p>`:''}</div></div>`;
+const chips=(name,list,on)=>`<div class="gd-chips">${list.map(x=>`<button class="gchip ${on(x)?'on':''}" data-${name}="${x.id}" aria-pressed="${!!on(x)}">${esc(x.t)}</button>`).join('')}</div>`;
+const hName=h=>L(`${h} ч`,`${h} h`,`${h} h`);
+
+function html(ctx){const g=load();
+ if(ctx.waiting)return `<div class="gd" data-noi18n>${talk(ctx.owlThink,L('Ищу твой маршрут…','Looking for your route…','Je cherche ton parcours…'))}</div>`;
+ const back=g.step>1?`<button class="lnk small" data-gd-back>${L('Назад','Back','Retour')}</button>`:'';
+ const prog=g.step<=4?`<div class="gd-prog"><span>${L(`Вопрос ${g.step} из 4`,`Question ${g.step} of 4`,`Question ${g.step} sur 4`)}</span><i style="--w:${g.step*25}%"></i></div>`:'';
+ let b='';
+ if(g.step===1&&g.goal&&g.goal!=='alternance'){const o=GOALS.find(x=>x.id===g.goal);
+  b=talk(ctx.owlThink,g.goal==='other'?L('Для другой темы проверенного маршрута пока нет','There is no tested route for other topics yet','Je n’ai pas encore de parcours éprouvé pour un autre sujet'):L(`Для цели «${tx(o.t)}» проверенного маршрута пока нет`,`There is no tested “${tx(o.t)}” route yet`,`Je n’ai pas encore de parcours éprouvé « ${tx(o.t)} »`),
+    L('Собирать наугад не буду. Сейчас я хорошо знаю одну дорогу: к контракту alternance в маркетинге.','I will not guess. Right now I know one road well: to a marketing apprenticeship contract.','Je ne vais pas improviser. Pour l’instant, je connais bien une seule route : celle du contrat d’alternance en marketing.'))
+   +`${g.goal==='other'?`<label class="small" for="gdw">${L('Какая тема тебе интересна?','Which topic interests you?','Quel sujet t’intéresse ?')}</label><input class="fld" id="gdw" maxlength="80" value="${esc(ctx.interest||'')}">`:`<p class="small muted">${L('Твой выбор я записала.','I have noted your choice.','J’ai noté ton choix.')}</p>`}
+   <button class="btn pri" data-gd-goal="alternance">${L('Посмотреть маршрут к alternance','See the apprenticeship route','Voir le parcours alternance')}</button>
+   <button class="btn sec" data-gd-claude>${L('Собрать свой маршрут в чате Claude','Build my own route in a Claude chat','Créer mon parcours dans un chat Claude')}</button>
+   <button class="lnk small" data-gd-ungoal>${L('Выбрать другую цель','Choose another goal','Choisir un autre objectif')}</button>`}
+ else if(g.step===1)b=prog+talk(ctx.owl,ctx.forced?L('Привет! Я Сова, твой проводник','Hi! I’m the Owl, your guide','Bonjour ! Je suis la Chouette, ton guide'):L('Соберём новый маршрут','Let’s build a new route','Créons un nouveau parcours'),L('Подберу маршрут под тебя, хватит четырёх коротких ответов. К чему идём?','Four short answers are enough for me to fit a route to you. Where are we going?','Quatre réponses courtes suffisent pour adapter un parcours à toi. Où allons-nous ?'))
+  +`<div class="gd-list">${GOALS.map(o=>opt(`data-gd-goal="${o.id}"`,g.goal===o.id,tx(o.t),o.s&&tx(o.s),o.ready||o.id==='other'?'':L('скоро','soon','bientôt'))).join('')}</div>
+  ${ctx.forced&&ctx.login?`<button class="btn sec" data-gd-login>${L('У меня уже есть аккаунт','I already have an account','J’ai déjà un compte')}</button>`:''}${ctx.old?`<button class="lnk small" data-gd-skip>${L('Оставить прежний маршрут','Keep the previous route','Garder l’ancien parcours')}</button>`:''}
+  <div class="gd-lang">${['ru','en','fr'].map(l=>`<button class="gchip ${lang()===l?'on':''}" data-gd-lang="${l}" aria-pressed="${lang()===l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+ else if(g.step===2)b=prog+talk(ctx.owl,L('Что у тебя уже есть?','What do you already have?','Qu’as-tu déjà ?'),L('Отметь всё, что подходит. Лишнее уберу.','Tick everything that applies. I will remove what you do not need.','Coche tout ce qui s’applique. Je retirerai le superflu.'))
+  +`<div class="gd-list two">${HAVE.map(o=>opt(`data-gd-have="${o.id}"`,g.have.includes(o.id),tx(o.t))).join('')}</div><button class="btn pri" data-gd-next>${g.have.length?L('Дальше','Next','Suivant'):L('Пока ничего, начну с нуля','Nothing yet, I start from zero','Rien encore, je pars de zéro')}</button>`;
+ else if(g.step===3)b=prog+talk(ctx.owl,L('Сколько часов в неделю есть на маршрут?','How many hours a week do you have?','Combien d’heures par semaine as-tu ?'),L('Лучше меньше, но каждую неделю. От этого зависит финиш.','Less but every week is better. The finish date depends on it.','Mieux vaut peu mais chaque semaine. La date de fin en dépend.'))
+  +`<div class="gd-list two">${HOURS.map((h,i)=>opt(`data-gd-hours="${h}"`,g.hours===h,hName(h),[L('пара вечеров','a couple of evenings','deux soirées'),L('час по будням','an hour on weekdays','une heure en semaine'),L('один полный день','one full day','une journée entière'),L('полтора дня','a day and a half','un jour et demi')][i])).join('')}</div>`;
+ else if(g.step===4)b=prog+talk(ctx.owl,L('К какому сроку нужен контракт?','When do you need the contract?','Pour quand te faut-il le contrat ?'))
+  +`<div class="gd-list">${DUE.map(o=>opt(`data-gd-due="${o.id}"`,g.due===o.id,tx(o.t),o.id==='sept'?L('до '+fy(target(ctx.today)),'by '+fy(target(ctx.today)),'avant le '+fy(target(ctx.today))):o.s&&tx(o.s))).join('')}</div>`;
+ else b=draft(ctx,g);
+ return `<div class="gd" data-noi18n>${b}${back}</div>`}
+
+function draft(ctx,g){const D=build(g,ctx.today),P=D.plan,n=P.stages.length,nt=P.stages.reduce((a,s)=>a+s.tasks.length,0),sh={day:'numeric',month:'short'};
+ const edit=g.edit?`<section class="card gd-edit"><h2>${L('Что поправить?','What should change?','Que faut-il ajuster ?')}</h2>
+  <h3>${L('Часов в неделю','Hours a week','Heures par semaine')}</h3>${chips('gd-hours',HOURS.map(h=>({id:h,t:hName(h)})),x=>x.id===g.hours)}
+  <h3>${L('Срок','Deadline','Échéance')}</h3>${chips('gd-due',DUE.map(o=>({id:o.id,t:tx(o.t)})),x=>x.id===g.due)}
+  <h3>${L('Уже есть','Already have','Déjà acquis')}</h3>${chips('gd-have',HAVE.map(o=>({id:o.id,t:tx(o.t)})),x=>g.have.includes(x.id))}
+  <h3>${L('Задачи','Tasks','Tâches')}</h3><p class="small muted">${L('Сними галочку, и задача уйдёт из маршрута. Звёздочкой отмечены обязательные.','Untick a task to remove it. Stars mark the required ones.','Décoche une tâche pour la retirer. L’étoile marque les obligatoires.')}</p>
+  <div class="gd-tasks">${D.all.flatMap(s=>s.tasks).map(t=>{const gone=D.dropped.has(t.k),on=!D.off.has(t.k)&&!gone;return `<label class="gd-t"><input type="checkbox" data-gd-task="${t.k}" ${on?'checked':''} ${t.lock?'disabled':''}><span>${t.key?'★ ':''}${esc(tx(t.title))}${gone?` <small class="muted">${L('убрала ради срока','removed for the deadline','retirée pour l’échéance')}</small>`:''}</span></label>`}).join('')}</div></section>`:'';
+ return talk(ctx.owl,L('Вот маршрут под твои ответы','Here is a route that fits your answers','Voici un parcours adapté à tes réponses'),L('Это черновик, его можно менять.','It is a draft, and you can change it.','C’est un brouillon, tu peux le modifier.'))
+ +`<section class="card gd-why"><h2>${L('Почему он такой','Why it looks like this','Pourquoi ce parcours')}</h2><ul>${D.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>${edit}
+ <section class="card gd-plan"><h2>${esc(tx(D.base.goal))}</h2><p class="small muted">${L(`${n} ${plr(n,'этап','этапа','этапов')}, ${nt} ${plr(nt,'задача','задачи','задач')}, финиш ${fy(P.finish)}`,`${n} stages, ${nt} tasks, finish on ${fy(P.finish)}`,`${n} étapes, ${nt} tâches, fin le ${fy(P.finish)}`)}</p>
+ <ol>${P.stages.map((s,i)=>`<li><details data-gd-st="${s.k}"><summary><span class="gd-n">${i+1}</span><span class="gd-st"><b>${esc(tx(s.title))}</b><small>${fd(s.from,0,sh)} — ${fd(s.to,0,sh)}</small></span></summary><ul>${s.tasks.map(t=>`<li>${t.key?'★ ':''}${esc(tx(t.title))} <small class="muted">${L('до','by','avant le')} ${fd(t.due,0,sh)}, ${num(t.hrs)} ${L('ч','h','h')}</small></li>`).join('')}</ul></details></li>`).join('')}</ol></section>
+ <div class="gd-act"><button class="btn pri" data-gd-start>${L('Начать','Start','Commencer')}</button><button class="btn sec" data-gd-edit aria-expanded="${!!g.edit}">${g.edit?L('Готово','Done','Terminé'):L('Поправить','Adjust','Ajuster')}</button></div>`}
+
+/* ctx: today, forced, old, waiting, login, interest, owl, owlThink; действия onLogin, onSkip, onStart(route), onClaude, onInterest(v), onLang(l), redraw() */
+function bind(root,ctx){const g=load(),on=(s,f)=>root.querySelectorAll('['+s+']').forEach(b=>b.onclick=()=>f(b.getAttribute(s),b));
+ const step=n=>{g.step=n;keep();ctx.redraw();scrollTo(0,0);const h=document.getElementById('gdh');if(h)h.focus({preventScroll:true})};
+ /* перерисовка на месте: страница не прыгает, фокус остаётся на той же кнопке, раскрытые этапы не закрываются */
+ const same=(attr,v)=>{keep();const y=scrollY,o=[...document.querySelectorAll('[data-gd-st][open]')].map(d=>d.dataset.gdSt);ctx.redraw();o.forEach(k=>{const d=document.querySelector(`[data-gd-st="${k}"]`);if(d)d.open=true});scrollTo(0,y);const b=attr&&document.querySelector(`[${attr}="${v}"]`);if(b)b.focus({preventScroll:true})};
+ on('data-gd-back',()=>{if(g.step===5)g.edit=0;step(g.step-1)});
+ on('data-gd-goal',v=>{g.goal=v;if(v==='alternance')step(2);else{if(v!=='other')ctx.onInterest(v);step(1)}});
+ on('data-gd-ungoal',()=>{g.goal='';step(1)});
+ on('data-gd-next',()=>step(3));
+ on('data-gd-have',v=>{g.have=g.have.includes(v)?g.have.filter(x=>x!==v):g.have.concat(v);same('data-gd-have',v)});
+ on('data-gd-hours',v=>{g.hours=+v;if(g.step===3)step(4);else same('data-gd-hours',v)});
+ on('data-gd-due',v=>{g.due=v;if(g.step===4)step(5);else same('data-gd-due',v)});
+ root.querySelectorAll('[data-gd-task]').forEach(c=>c.onchange=()=>{const k=c.dataset.gdTask;g.off=g.off.filter(x=>x!==k);g.on=g.on.filter(x=>x!==k);(c.checked?g.on:g.off).push(k);same('data-gd-task',k)});
+ on('data-gd-edit',()=>{g.edit=g.edit?0:1;keep();ctx.redraw();const e=document.querySelector(g.edit?'.gd-edit':'.gd-why');if(e)e.scrollIntoView({block:'start'})});
+ on('data-gd-start',(_,b)=>{b.disabled=true;const v=window.PF_ROUTE.validate(toRoute(build(g,ctx.today)));if(ctx.onStart(v.route)===false)b.disabled=false;else reset()});
+ on('data-gd-login',()=>ctx.onLogin());on('data-gd-skip',()=>{reset();ctx.onSkip()});on('data-gd-claude',()=>ctx.onClaude());on('data-gd-lang',l=>ctx.onLang(l));
+ const w=root.querySelector('#gdw');if(w)w.onchange=()=>ctx.onInterest(w.value.trim())}
+
+window.PF_GUIDE={build,toRoute,html,bind,reset};
+})();
