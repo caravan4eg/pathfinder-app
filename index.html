@@ -324,7 +324,7 @@ button.pav{border:0;padding:0;cursor:pointer;overflow:hidden;position:relative}.
 .cw{background:var(--card);border:1px solid var(--soft);border-radius:12px;padding:8px 12px}
 .cw.now{border:2px solid var(--green)}.cw{border-left:5px solid #C9C1AE}.cw.cs-done{border-left-color:var(--green)}.cw.cs-now{border-left-color:#7FA58A}.cw.now{border-left:5px solid var(--green)}
 .calm{font-size:16px;margin:12px 2px 2px}
-.ld{display:flex;align-items:center;gap:8px;margin:4px 0 2px}.ldb{flex:1;max-width:140px;height:6px;border-radius:3px;background:#E6DFD0;overflow:hidden}.ldb i{display:block;height:100%;background:var(--green)}.ld.over .ldb i{background:var(--terra)}.ld.over .small{color:var(--terra);font-weight:700}
+.ld{display:flex;align-items:center;gap:8px;margin:4px 0 2px}.ldb{flex:1;max-width:140px;height:6px;border-radius:3px;background:#E6DFD0;overflow:hidden}.ldb i{display:block;height:100%;background:var(--ink2)}.ld.over .ldb i{background:var(--terra)}.ld.over .small{color:var(--terra);font-weight:700}
 .cwr{display:flex;align-items:center;gap:4px}.cwr .cwt{flex:1;min-width:0}.cwr[draggable=true]{cursor:grab}
 .mvb{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:var(--link);font-size:11px;min-width:44px;min-height:44px;justify-content:center;cursor:pointer;padding:0}.mvb svg.i{width:18px;height:18px;margin:0}
 .cw.dropon{outline:3px dashed var(--link);outline-offset:2px}.cwr.dragging{opacity:.4}
@@ -468,7 +468,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .mline.lab b span{font-family:var(--font-body);font-size:11px}
 .mline.lab b.now span,.v2 .mline.lab b.now span{color:var(--acc);font-weight:700}
 .cw{border:1px solid var(--soft);border-left:4px solid var(--soft)}.cw.cs-done,.cw.cs-now,.v2 .cw.cs-done,.v2 .cw.cs-now{border-left-color:var(--acc)}.cw.now{border:1.5px solid var(--acc);border-left-width:4px}
-.ldb{background:var(--acc-soft)}
+.ldb{background:var(--soft)}
 .v2 .stb{border-top:0;background:var(--card);border:1px solid var(--soft)}
 .v2 .stb .sic{background:var(--acc);border-color:var(--acc)}
 .v2 .bpst{border-left:1px solid var(--soft)}
@@ -1092,8 +1092,9 @@ function loadMap(){const k=T.map(x=>x.id+x.due+x.s).join('|');if(LM&&k===LMK)ret
 const loadOf=w=>(loadMap()[w.a]||[]).reduce((s,c)=>s+c.h,0);
 const shareOf=(id,w)=>(loadMap()[w.a]||[]).filter(c=>c.id===id).reduce((s,c)=>s+c.h,0);
 const hrs=v=>String(Math.round(v*10)/10).replace('.',',');
+/* сколько часов запланировано, а не сделано: полоска нейтральная, зелёный только у выполненного */
 function loadBar(w){const L=loadOf(w),B=budget(w);if(!L)return '';const open=(loadMap()[w.a]||[]).some(c=>c.h>0&&!closed(c.id));const over=L>B+0.5&&open&&w.b>=TODAY;
- return `<div class="ld ${over?'over':''}"><span class="ldb"><i style="width:${Math.min(100,B?L/B*100:100)}%"></i></span><span class="small">${hrs(L)} ч из ${B?(B===5&&BUILTIN_RT?'4–5':hrs(B)):'0 (пауза)'}</span></div>${over?`<div class="small" style="color:var(--terra);margin:2px 0 4px">Неделя перегружена. Начни с обязательных ★, а обычные задачи перенеси на свободную неделю: «перенести» или перетащи.</div>`:''}`}
+ return `<div class="ld ${over?'over':''}"><span class="ldb"><i style="width:${Math.min(100,B?L/B*100:100)}%"></i></span><span class="small">Запланировано ${hrs(L)} ${B?`из ${B===5&&BUILTIN_RT?'4–5':hrs(B)} ч`:'ч (пауза)'}</span></div>${over?`<div class="small" style="color:var(--terra);margin:2px 0 4px">Неделя перегружена. Начни с обязательных ★, а обычные задачи перенеси на свободную неделю: «перенести» или перетащи.</div>`:''}`}
 function moveLim(id){const x=task(id),t=ts(id);if(t.bag&&!t.bagMv)return {st:STAGES[t.bag-1],lim:STAGES[t.bag-1].to,nx:null};const st=STAGES[x.s-1],nx=!x.key&&STAGES[x.s]?STAGES[x.s]:null;return {st,lim:nx?nx.to:st.to,nx}}
 function moveSheet(id){const x=task(id),t=ts(id),ml=moveLim(id),st=ml.st;
  if(x.hard)return sheet(`<h2>${esc(x.title)}</h2><p>Это жёсткий срок (${fmt(x.due)}) — его ставит университет или работодатель, перенести нельзя.</p><button class="btn sec" data-close>Понятно</button>`);
