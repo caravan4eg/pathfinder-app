@@ -3,7 +3,8 @@
    Works on the rendered page: exact sentences, then patterns with numbers and dates, then phrases. */
 (function(){
 const KEY='pf-lang';
-let lang='ru';try{lang=localStorage.getItem(KEY)||'ru'}catch(e){}
+/* язык: выбранный человеком; иначе у нового — язык телефона (другого языка нет — английский), а кто пользовался раньше, остаётся на русском */
+let lang='ru';try{lang=localStorage.getItem(KEY)||(localStorage.getItem('pathfinder-v3')||window.claude&&window.claude.use?'ru':(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>['ru','en','fr'].includes(x))||'en');if(!localStorage.getItem(KEY))localStorage.setItem(KEY,lang)}catch(e){}
 if(!['ru','en','fr'].includes(lang))lang='ru';
 const CYR='А-Яа-яЁё';
 /* ---------- course pack translation (course.<lang>.js) ---------- */
@@ -25,6 +26,50 @@ const DAYS1={ru:['П','В','С','Ч','П','С','В'],en:['M','T','W','T','F','S'
 
 /* ---------- whole sentences ---------- */
 const EX={
+'О приложении':['About the app','À propos'],
+'Сводка':['Summary','Résumé'],
+'Закрыть задачу':['Complete the task','Terminer la tâche'],
+'Текст':['Text','Texte'],
+'Заметка о встрече (по желанию)':['Note about the meeting (optional)','Note sur la rencontre (facultatif)'],
+'Полки рюкзака':['Backpack shelves','Étagères du sac à dos'],
+'Материал маршрута':['Route material','Support du parcours'],
+'Скопировать':['Copy','Copier'],
+'Пока пусто. Добавить — кнопкой «+» внизу.':['Empty for now. Use the “+” button below to add something.','Vide pour l’instant. Ajoute avec le bouton « + » en bas.'],
+'Изменения сохраняются сами.':['Changes are saved automatically.','Les modifications s’enregistrent toutes seules.'],
+'Что умеет PathFinder, какие данные хранит и как написать автору.':['What PathFinder does, what data it keeps and how to write to the author.','Ce que fait PathFinder, les données conservées et comment écrire à l’auteur.'],
+'Написать автору':['Write to the author','Écrire à l’auteur'],
+'Пока ничего':['Nothing yet','Rien pour l’instant'],
+'Документов пока нет':['No documents yet','Pas encore de documents'],
+'Цель изменилась — собрать новый маршрут':['My goal has changed: build a new route','Mon objectif a changé : créer un nouveau parcours'],
+'Прочитай, зачем это и что должно получиться, потом иди по плану. Когда готово — сверь работу с условиями и закрой задачу.':['Read why it matters and what you should end up with, then follow the plan. When you are done, check your work against the criteria and complete the task.','Lis pourquoi c’est utile et ce que tu dois obtenir, puis suis le plan. Quand c’est prêt, compare ton travail aux critères et termine la tâche.'],
+'Шаги задачи':['Task steps','Étapes de la tâche'],
+'Готово? Закрой задачу':['Done? Complete the task','C’est prêt ? Termine la tâche'],
+'Условия: по ним видно, что задача сделана':['Criteria: how to tell the task is done','Critères : à quoi on voit que la tâche est faite'],
+'Сверишь работу с условиями, и она ляжет в Рюкзак.':['Check your work against the criteria and it goes into your backpack.','Compare ton travail aux critères, et il rejoint ton sac à dos.'],
+'Сверь работу с условиями':['Check your work against the criteria','Compare ton travail aux critères'],
+'Отметь то, что действительно сделано. Задача закроется, когда выполнены все условия.':['Tick only what is really done. The task is complete when every criterion is met.','Coche seulement ce qui est vraiment fait. La tâche est terminée quand tous les critères sont remplis.'],
+'Ссылка на работу пригодится для портфолио, но её можно не добавлять.':['A link to your work will help your portfolio, but it is optional.','Un lien vers ton travail servira à ton portfolio, mais il est facultatif.'],
+'Ссылка на работу':['Link to your work','Lien vers ton travail'],
+'Ещё не готово':['Not done yet','Pas encore prêt'],
+'Скачай сертификат или сделай скриншот и добавь его ниже.':['Download the certificate or take a screenshot and add it below.','Télécharge le certificat ou fais une capture, puis ajoute-la ci-dessous.'],
+'Курс пройден? Добавь сертификат':['Finished the course? Add your certificate','Cours terminé ? Ajoute ton certificat'],
+'Сертификат курса':['Course certificate','Certificat du cours'],
+'Вернуть в работу':['Reopen','Rouvrir'],
+'Задача закрыта ✓':['Task complete ✓','Tâche terminée ✓'],
+'оригинал':['original','original'],
+'+ ещё файл или ссылка':['+ another file or link','+ un autre fichier ou lien'],
+'Все шаги готовы — закрой задачу':['All steps done: complete the task','Toutes les étapes sont faites : termine la tâche'],
+'все шаги готовы — закрой задачу':['all steps done: complete the task','étapes faites : termine la tâche'],
+'Ничего не найдено. Попробуйте другое слово.':['Nothing found. Try another word.','Aucun résultat. Essaie un autre mot.'],
+'Нужна ссылка, начинается с https://':['You need a link that starts with https://','Il faut un lien qui commence par https://'],
+'Загружаю…':['Loading…','Chargement…'],
+'Удалить аккаунт':['Delete account','Supprimer le compte'],
+'Удалить аккаунт?':['Delete your account?','Supprimer ton compte ?'],
+'Маршруты, отметки, записи и файлы сотрутся на всех устройствах. Вернуть их не получится.':['Your routes, progress, notes and files will be erased on all devices. This cannot be undone.','Tes parcours, ta progression, tes notes et tes fichiers seront effacés sur tous tes appareils. C’est définitif.'],
+'Пароль, чтобы подтвердить':['Password to confirm','Mot de passe pour confirmer'],
+'Google попросит ещё раз выбрать аккаунт, чтобы подтвердить.':['Google will ask you to pick your account again to confirm.','Google te demandera de choisir à nouveau ton compte pour confirmer.'],
+'Удалить навсегда':['Delete forever','Supprimer définitivement'],
+'Не получилось удалить. Проверьте интернет и попробуйте ещё раз.':['Could not delete. Check your connection and try again.','La suppression a échoué. Vérifie ta connexion et réessaie.'],
 'Новый маршрут':['New route','Nouveau parcours'],
 'Архив · 1':['Archive · 1','Archives · 1'],
 'Новый маршрут подбирает сова: задаст четыре вопроса и покажет черновик. У каждого маршрута свой прогресс.':['The Owl fits a new route to you: four questions, then a draft. Each route keeps its own progress.','La Chouette adapte un nouveau parcours : quatre questions, puis un brouillon. Chaque parcours garde sa progression.'],
@@ -126,7 +171,7 @@ const EX={
 'сданное, сертификаты, CV':['submitted work, certificates, CV','travaux rendus, certificats, CV'],
 'отобрано для работодателя':['picked for employers','choisi pour les employeurs'],
 'пока пусто':['empty for now','vide pour l’instant'],
-'термины EN · FR · RU':['terms EN · FR · RU','termes EN · FR · RU'],
+'термины EN · FR · RU':['terms EN · FR','termes EN · FR'],
 'заметки, вопросы, идеи':['notes, questions, ideas','notes, questions, idées'],
 'люди и следующий шаг':['people and the next step','personnes et prochaine étape'],
 'Недавнее':['Recent','Récent'],
@@ -308,6 +353,7 @@ const EX={
 
 /* ---------- phrases (inside composed text) ---------- */
 const PH=[
+['Сертификат курса','Course certificate','Certificat du cours'],['Закрыть задачу','Complete the task','Terminer la tâche'],['закрой задачу','complete the task','termine la tâche'],
 ['Мои работы','My work','Mes travaux'],['Материалы','Materials','Supports'],['ссылка','link','lien'],['находка','find','trouvaille'],['работа','work','travail'],['Записано: ','Saved: ','Noté : '],
 ['Все материалы для твоего пути','All materials for your journey','Tous les supports de ton parcours'],['Поиск в рюкзаке…','Search the backpack…','Rechercher dans le sac…'],['Поиск в рюкзаке','Search the backpack','Rechercher dans le sac'],['Фильтр рюкзака','Backpack filter','Filtre du sac'],['Ничего не нашлось','Nothing found','Aucun résultat'],['Мой рюкзак','My backpack','Mon sac à dos'],
 ['Показать на карте','Show on map','Voir sur la carte'],['Мой маршрут','My route','Mon parcours'],['Моя цель','My goal','Mon objectif'],['к цели','to goal','de l’objectif'],['Текущая задача','Current task','Tâche en cours'],['Ближайшие события','Upcoming events','Prochains événements'],['Все события','All events','Tous les événements'],['Все задачи','All tasks','Toutes les tâches'],['Ближайшие 4 недели свободны','The next 4 weeks are free','Les 4 prochaines semaines sont libres'],
@@ -344,7 +390,7 @@ const PH=[
 ['Режим нагрузки','Workload mode','Charge de travail'],['Обычный','Normal','Normale'],['Облегчённый','Light','Allégée'],['Половинный','Half','Réduite de moitié'],['Пауза','Pause','Pause'],['скоро','soon','bientôt'],['Подсказки','Tips','Conseils'],['Показать подсказки заново','Show tips again','Réafficher les conseils'],['Как тебя зовут?','What’s your name?','Comment t’appelles-tu ?'],['Посмотреть','Preview','Aperçu'],['Оформление','Appearance','Apparence'],
 ['готово','done','fait'],['Готово','Done','Fait'],['в работе','in progress','en cours'],['не начата','not started','pas commencée'],['доработать','needs work','à retravailler'],['ждёт ассистента','waiting for assistant','en attente de l’assistant'],['обязательная','required','obligatoire'],['перенесена','moved','déplacée'],['снята','dropped','retirée'],['Обозначения','Legend','Légende'],
 ['пройден','passed','validée'],['впереди','ahead','à venir'],['ты здесь','you are here','tu es ici'],['Ты здесь','You are here','Tu es ici'],['учебная','practice','exercice'],['реальная','real','réel'],['курс','course','cours'],['практика','practice','pratique'],['работа','work','travail'],['документ','document','document'],['демо','demo','démo'],['памятка','guide','fiche'],
-['Эта неделя','This week','Cette semaine'],['следующая','next','suivante'],['Сегодня','Today','Aujourd’hui'],['перенести','move','déplacer'],['Перенести срок','Move deadline','Déplacer l’échéance'],['свободно','free','libre'],['тесно','tight','chargé'],['пауза · каникулы','pause · holidays','pause · vacances'],['половина нагрузки · сессия','half load · exam session','demi-charge · partiels'],['сессия S6 · пауза','S6 exams · pause','partiels S6 · pause'],['пауза','pause','pause'],['каникулы','holidays','vacances'],
+['Эта неделя','This week','Cette semaine'],['следующая','next','suivante'],['Сегодня','Today','Aujourd’hui'],['перенести','move','déplacer'],['Перенести срок','Move deadline','Déplacer l’échéance'],['сейчас здесь','now here','actuellement ici'],['свободно','free','libre'],['тесно','tight','chargé'],['пауза · каникулы','pause · holidays','pause · vacances'],['половина нагрузки · сессия','half load · exam session','demi-charge · partiels'],['сессия S6 · пауза','S6 exams · pause','partiels S6 · pause'],['пауза','pause','pause'],['каникулы','holidays','vacances'],
 ['Этап','Stage','Étape'],['Задача','Task','Tâche'],['Письмо','Letter','Lettre'],['Под что: вакансия или программа','For what: job or programme','Pour quoi : offre ou programme'],['Например: M1 MCC Université Horizon, alternance','For example: M1 MCC Université Horizon, alternance','Par exemple : M1 MCC Université Horizon, alternance'],
 ['Скопировано','Copied','Copié'],['Не удалось скопировать','Couldn’t copy','Copie impossible'],['Записано в блокнот','Saved to notebook','Noté dans le carnet'],['Запись пустая','The entry is empty','L’entrée est vide'],['Нужно имя','Name is required','Il faut un nom'],['Нужно название','Title is required','Il faut un titre'],['Напишите, какой следующий шаг','Write what the next step is','Indique l’étape suivante'],['Нужна ссылка, начинается с https://','A link is needed, starting with https://','Il faut un lien commençant par https://'],['Озвучка недоступна в этом браузере','Speech isn’t available in this browser','La lecture audio n’est pas disponible dans ce navigateur'],['Подсказки снова включены','Tips are back on','Les conseils sont réactivés'],['Сохранено','Saved','Enregistré'],['Удалено','Deleted','Supprimé'],['Ссылка прикреплена','Link attached','Lien joint'],['Файл прикреплён','File attached','Fichier joint'],['Черновик в «Документах»','Draft saved in “Documents”','Brouillon dans « Documents »'],['Демо сброшено','Demo reset','Démo réinitialisée'],['Срок перенесён на','Deadline moved to','Échéance déplacée au'],['Не удалось загрузить','Couldn’t upload','Échec du chargement de'],['Не удалось прочитать','Couldn’t read','Impossible de lire'],['Точно удалить?','Delete for sure?','Supprimer vraiment ?'],
 ['Послушать','Listen','Écouter'],['термина','terms','termes'],['терминов','terms','termes'],['подведены','done','fait'],['около','about','env.'],
@@ -357,6 +403,17 @@ const PHRE=PH.map(p=>[new RegExp(`(^|[^${CYR}])${esc(p[0])}(?![${CYR}])`,'g'),p]
 const pl={en:(n,a,b)=>n==1?a:b,fr:(n,a,b)=>n<2?a:b};
 const DT=`\\d{1,2} [A-Za-zéûÀ-ÿ]+\\.?`;
 const P=[
+[/(\d+) мин(?![А-Яа-я])/g,(m,n)=>[`${n} min`,`${n} min`]],
+[/^Модули курса — на (.+)\. Новые термины записывай в глоссарий\.$/g,(m,n)=>[`The course modules are on ${n}. Add new terms to your glossary.`,`Les modules du cours sont sur ${n}. Note les nouveaux termes dans ton glossaire.`]],
+[/Этап пока не пройден: осталось выполнить /g,()=>['This stage is not finished yet. Still to do: ','L’étape n’est pas encore terminée. Il reste : ']],
+[/Предлагаю взять ещё неделю: новые итоги /g,()=>['Take one more week: the new review is on ','Prends une semaine de plus : nouveau bilan le ']],
+[/Жёсткие сроки не двигаются\./g,()=>['Hard deadlines stay the same.','Les dates fixes ne bougent pas.']],
+[/Добавить ещё: /g,()=>['Add another: ','Ajouter encore : ']],
+[/Открыть ссылку /g,()=>['Open link: ','Ouvrir le lien : ']],
+[/до конца июня (\d{4})/g,(m,y)=>[`by the end of June ${y}`,`d’ici fin juin ${y}`]],
+[/задача ([\d.]+)/g,(m,n)=>[`task ${n}`,`tâche ${n}`]],
+[/(^|[^А-Яа-яЁё])готово (?=\d)/g,(m,a)=>[`${a}done `,`${a}terminé le `]],
+[/· сейчас до (DT)/g,(m,d)=>[`· currently due ${d}`,`· échéance actuelle : ${d}`]],
 [/^Это весь путь к цели: (\d+) этап(?:а|ов)?\. Ты там, где метка «[^»]*»\. Нажми на этап — увидишь его задачи\.$/g,(m,n)=>[`This is the whole path to the goal: ${n} stages. You are where the “You are here” mark is. Tap a stage to see its tasks.`,`Voici tout le chemin vers l’objectif : ${n} étapes. Tu es là où se trouve « Tu es ici ». Touche une étape pour voir ses tâches.`]],
 [/^(\d+) (?:открытый вопрос|открытых вопроса|открытых вопросов)$/g,(m,n)=>[`${n} open ${pl.en(+n,'question','questions')}`,`${n} ${pl.fr(+n,'question ouverte','questions ouvertes')}`]],
 [/Шаг (\d+) из (\d+):/g,(m,a,b)=>[`Step ${a} of ${b}:`,`Étape ${a} sur ${b} :`]],
@@ -388,8 +445,8 @@ const P=[
 [/шаги: (\d+) из (\d+)/g,(m,a,b)=>[`steps: ${a} of ${b}`,`étapes : ${a} sur ${b}`]],
 [/шаги (\d+) из (\d+)/g,(m,a,b)=>[`steps ${a} of ${b}`,`étapes ${a} sur ${b}`]],
 [/(\d+) этапов/g,(m,n)=>[`${n} stages`,`${n} étapes`]],
-[/Этап (\d) из 9/g,(m,n)=>[`Stage ${n} of 9`,`Étape ${n} sur 9`]],
-[/этап (\d) из 9/g,(m,n)=>[`stage ${n} of 9`,`étape ${n} sur 9`]],
+[/Этап (\d) из (\d+)/g,(m,n,k)=>[`Stage ${n} of ${k}`,`Étape ${n} sur ${k}`]],
+[/этап (\d) из (\d+)/g,(m,n,k)=>[`stage ${n} of ${k}`,`étape ${n} sur ${k}`]],
 [/Недели этапа: (\d+)/g,(m,n)=>[`Stage weeks: ${n}`,`Semaines de l’étape : ${n}`]],
 [/Прошедшие недели · (\d+)/g,(m,n)=>[`Past weeks · ${n}`,`Semaines passées · ${n}`]],
 [/Шаг (\d+) выполнен:/g,(m,n)=>[`Step ${n} done:`,`Étape ${n} faite :`]],
@@ -424,6 +481,10 @@ const P=[
 [/Обязательное в этапе «(\d+)» сделано\. Можно подвести итоги или доделать остальное\./g,(m,s)=>[`The required part of stage «${s}» is done. You can do the review or finish the rest.`,`L’obligatoire de l’étape «${s}» est fait. Tu peux faire le bilan ou finir le reste.`]],
 [/Этап «(\d+)» пройден\./g,(m,s)=>[`Stage «${s}» is complete.`,`L’étape «${s}» est validée.`]],
 [/Этап пока не пройден: осталось выполнить/g,()=>['The stage isn’t complete yet: still to do','L’étape n’est pas encore validée : reste à faire']],
+[/Это обязательная задача этапа («[^»]*»): её срок — не позже итогов этапа (DT) Если не успеваешь, на итогах можно взять ещё неделю\./g,(m,s,d)=>[`This is a required task of stage ${s}: it is due no later than the stage review, ${d}. If you are running late, you can take one more week at the review.`,`C’est une tâche obligatoire de l’étape ${s} : son échéance ne peut pas dépasser le bilan de l’étape, le ${d.replace(/\.$/,'')}. Si tu n’as pas le temps, tu pourras prendre une semaine de plus au moment du bilan.`]],
+[/Позже (DT) перенести нельзя — это итоги этапа /g,(m,d)=>[`It can’t be moved past ${d} — that is the review of stage `,`Impossible de déplacer après le ${d} — c’est le bilan de l’étape `]],
+[/Вернуть исходный срок \((DT)\)/g,(m,d)=>[`Restore the original deadline (${d})`,`Rétablir l’échéance initiale (${d})`]],
+[/Это жёсткий срок \((DT)\) — его ставит университет или работодатель, перенести нельзя\./g,(m,d)=>[`This is a fixed deadline (${d}) — it is set by the university or the employer and can’t be moved.`,`C’est une date fixe (${d}) — elle est imposée par l’université ou l’employeur et ne peut pas être déplacée.`]],
 [/Обычную задачу можно один раз перенести в следующий этап — /g,()=>['An ordinary task can be moved once to the next stage — ','Une tâche ordinaire peut être déplacée une fois vers l’étape suivante — ']],
 [/→ задача переедет в этап /g,()=>['→ the task will move to stage ','→ la tâche passera à l’étape ']],
 [/Знания из курса пригодятся в задаче ([\d.]+)/g,(m,n)=>[`You’ll use the course in task ${n}`,`Ce cours te servira dans la tâche ${n}`]],
@@ -441,7 +502,7 @@ const P=[
 [/(\d+) доделан[аы]? в этапе /g,(m,n)=>[`${n} finished in stage `,`${n} terminée(s) à l’étape `]],
 [/доделана в этапе /g,()=>['finished in stage ','terminée à l’étape ']],
 [/доделывается в этапе /g,()=>['being finished in stage ','en cours à l’étape ']],
-[/Маршрут: этап (\d) из 9, /g,(m,n)=>[`Route: stage ${n} of 9, `,`Parcours : étape ${n} sur 9, `]],
+[/Маршрут: этап (\d) из (\d+), /g,(m,n,k)=>[`Route: stage ${n} of ${k}, `,`Parcours : étape ${n} sur ${k}, `]],
 [/\. Открыть$/g,()=>['. Open','. Ouvrir']],
 [/Срок перенесён на /g,()=>['Deadline moved to ','Échéance déplacée au ']],
 [/Цель: /g,()=>['Goal: ','Objectif : ']],
@@ -492,12 +553,12 @@ const ATTR=['aria-label','placeholder','title'];
 function walk(root){if(lang==='ru'||!root)return;
  if(root.nodeType===3){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
  if(root.nodeType!==1)return;
- if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.tagName))return;
+ if(/^(SCRIPT|STYLE)$/.test(root.tagName))return;
  if(root.closest&&root.closest('[data-noi18n]'))return;
  ATTR.forEach(a=>{const v=root.getAttribute&&root.getAttribute(a);if(v&&/[А-Яа-яЁё]/.test(v)){const t=tr(v);if(t!==v)root.setAttribute(a,t)}});
  if(root.tagName==='INPUT'&&(root.type==='button'||root.type==='submit')&&root.value)root.value=tr(root.value);
- const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1?(/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)||n.hasAttribute('data-noi18n')?2:1):1});
- let n;while(n=w.nextNode()){if(n.nodeType===3){if(/[А-Яа-яЁё]/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest('.bub,.msg,.cvdoc,.txtv,[contenteditable]'))){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}else ATTR.forEach(a=>{const v=n.getAttribute(a);if(v&&/[А-Яа-яЁё]/.test(v)){const t=tr(v);if(t!==v)n.setAttribute(a,t)}})}}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1?(/^(SCRIPT|STYLE)$/.test(n.tagName)||n.hasAttribute('data-noi18n')?2:1):1});
+ let n;while(n=w.nextNode()){if(n.nodeType===3){if(/[А-Яа-яЁё]/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest('textarea,.bub,.msg,.cvdoc,.txtv,[contenteditable]'))){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}else ATTR.forEach(a=>{const v=n.getAttribute(a);if(v&&/[А-Яа-яЁё]/.test(v)){const t=tr(v);if(t!==v)n.setAttribute(a,t)}})}}
 let mo=null;
 function start(){document.documentElement.lang=lang;if(lang==='ru')return;walk(document.body);
  mo=new MutationObserver(list=>{for(const m of list){if(m.type==='childList')m.addedNodes.forEach(walk);else if(m.type==='characterData')walk(m.target)}});
