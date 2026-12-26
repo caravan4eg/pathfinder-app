@@ -7,7 +7,7 @@ let lang='ru';try{lang=localStorage.getItem(KEY)||'ru'}catch(e){}
 if(!['ru','en','fr'].includes(lang))lang='ru';
 const CYR='А-Яа-яЁё';
 /* ---------- course pack translation (course.<lang>.js) ---------- */
-const CT=(window.PF_COURSE_I18N&&window.PF_COURSE_I18N[lang])||null;
+const CT=(window.PF_COURSE_I18N&&window.PF_COURSE_I18N[lang])||null,BT=(window.PF_COURSE_I18N_BUILTIN&&window.PF_COURSE_I18N_BUILTIN[lang])||null;
 if(CT&&window.PF_COURSE){const SKIP=new Set(['mode','id','ru','gen','name','en','fr','type','kind','k','date','d','from','to','url']);
  (window.PF_COURSE.stages||[]).forEach(s=>{if(s.city)s.cityRu=s.city});
  const w=o=>{if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(typeof o[i]==='string'){if(CT[o[i]])o[i]=CT[o[i]]}else w(o[i])}}else if(o&&typeof o==='object'){for(const k in o){if(SKIP.has(k))continue;const v=o[k];if(typeof v==='string'){if(CT[v])o[k]=CT[v]}else w(v)}}};
@@ -26,6 +26,10 @@ const DAYS1={ru:['П','В','С','Ч','П','С','В'],en:['M','T','W','T','F','S'
 /* ---------- whole sentences ---------- */
 const EX={
 'Новый маршрут':['New route','Nouveau parcours'],
+'Архив · 1':['Archive · 1','Archives · 1'],
+'Новый маршрут подбирает сова: задаст четыре вопроса и покажет черновик. У каждого маршрута свой прогресс.':['The Owl fits a new route to you: four questions, then a draft. Each route keeps its own progress.','La Chouette adapte un nouveau parcours : quatre questions, puis un brouillon. Chaque parcours garde sa progression.'],
+'Собрать маршрут на другую тему в чате Claude':['Build a route on another topic in a Claude chat','Créer un parcours sur un autre sujet dans un chat Claude'],
+'Не получилось собрать маршрут':['Could not build the route','Impossible de créer le parcours'],
 'Загрузить файл':['Load file','Charger un fichier'],
 'Редактировать':['Edit','Modifier'],
 'Редактировать маршрут':['Edit the route','Modifier le parcours'],
@@ -116,7 +120,7 @@ const EX={
 'Текст маршрута':['Route text','Texte du parcours'],
 'Файл маршрута':['Route file','Fichier du parcours'],
 'Определение и пример':['Definition and example','Définition et exemple'],
-'Всё твоё на шести полках. Новое кладётся кнопкой «+», а что и когда ты сделала, видно в Журнале на Маршруте.':['Everything of yours on six shelves. Add new things with “+”; what you did and when is in the Log on the Route.','Tout ce qui est à toi, sur six étagères. Ajoute avec « + » ; ce que tu as fait et quand se trouve dans le Journal du Parcours.'],
+'Всё твоё на шести полках. Новое кладётся кнопкой «+», а что и когда сделано, видно в Журнале на Маршруте.':['Everything of yours on six shelves. Add new things with “+”; what you did and when is in the Log on the Route.','Tout ce qui est à toi, sur six étagères. Ajoute avec « + » ; ce que tu as fait et quand se trouve dans le Journal du Parcours.'],
 'Всё твоё на шести полках':['Everything of yours on six shelves','Tout ce qui est à toi, sur six étagères'],
 'что дал курс и твои находки':['from the course, plus your finds','fourni par le cours et tes trouvailles'],
 'сданное, сертификаты, CV':['submitted work, certificates, CV','travaux rendus, certificats, CV'],
@@ -159,9 +163,9 @@ const EX={
 'Все шаги готовы — покажи ассистенту':['All steps done — show the assistant','Toutes les étapes sont faites — montre-les à l’assistant'],
 'насыщеннее — больше дел за день · рамка — сегодня · нажми на день, чтобы увидеть дела':['darker — more done that day · outline — today · tap a day to see what you did','plus foncé — plus d’activité ce jour-là · contour — aujourd’hui · touche un jour pour voir ce que tu as fait'],
 'Это ориентир: уроки и задания даёт сам курс, отмечать шаги не нужно. Результат загрузи в последнем шаге.':['This is a guide: the course gives the lessons and tasks, no need to tick steps. Upload the result in the last step.','C’est un repère : le cours donne les leçons et les exercices, inutile de cocher les étapes. Dépose le résultat à la dernière étape.'],
-'Журнал пишется сам: что ты сделала и когда. Нажми на запись, чтобы открыть задачу или этап.':['The log writes itself: what you did and when. Tap an entry to open its task or stage.','Le journal s’écrit tout seul : ce que tu as fait et quand. Touche une entrée pour ouvrir la tâche ou l’étape.'],
+'Журнал пишется сам: что сделано и когда. Нажми на запись, чтобы открыть задачу или этап.':['The log writes itself: what you did and when. Tap an entry to open its task or stage.','Le journal s’écrit tout seul : ce que tu as fait et quand. Touche une entrée pour ouvrir la tâche ou l’étape.'],
 'В этот день записей нет.':['Nothing recorded that day.','Rien d’enregistré ce jour-là.'],
-'На этой неделе':['This week','Cette semaine'],'Загрузить':['Upload','Déposer'],'Весь журнал':['Full log','Tout le journal'],'Пройдено':['Done','Terminé'],'Что делала':['What I did','Ce que j’ai fait'],'Записи в блокноте':['Notebook entries','Entrées du carnet'],'сегодня':['today','aujourd’hui'],
+'На этой неделе':['This week','Cette semaine'],'Загрузить':['Upload','Déposer'],'Весь журнал':['Full log','Tout le journal'],'Пройдено':['Done','Terminé'],'Что сделано':['What I did','Ce que j’ai fait'],'Записи в блокноте':['Notebook entries','Entrées du carnet'],'сегодня':['today','aujourd’hui'],
 'Шаг отмечен ✓':['Step ticked ✓','Étape cochée ✓'],'Все шаги готовы — покажи работу ассистенту':['All steps done — show your work to the assistant','Toutes les étapes sont faites — montre ton travail à l’assistant'],'Отметить шаг':['Tick the step','Cocher l’étape'],'Шаги готовы':['Steps done','Étapes faites'],'Все шаги готовы':['All steps done','Toutes les étapes sont faites'],
 'Спроси про задачу, маршрут, сроки или CV — ассистент видит, на каком ты этапе и что лежит в рюкзаке.':['Ask about a task, the route, deadlines or your CV — the assistant sees your stage and what is in your backpack.','Pose une question sur une tâche, le parcours, les délais ou le CV — l’assistant voit ton étape et le contenu de ton sac.'],
 'Спроси про задачу, маршрут или сроки — ассистент видит, на каком ты этапе и что лежит в рюкзаке.':['Ask about a task, the route or deadlines — the assistant sees your stage and what is in your backpack.','Pose une question sur une tâche, le parcours ou les délais — l’assistant voit ton étape et le contenu de ton sac.'],
@@ -353,9 +357,10 @@ const PHRE=PH.map(p=>[new RegExp(`(^|[^${CYR}])${esc(p[0])}(?![${CYR}])`,'g'),p]
 const pl={en:(n,a,b)=>n==1?a:b,fr:(n,a,b)=>n<2?a:b};
 const DT=`\\d{1,2} [A-Za-zéûÀ-ÿ]+\\.?`;
 const P=[
+[/^Это весь путь к цели: (\d+) этап(?:а|ов)?\. Ты там, где метка «[^»]*»\. Нажми на этап — увидишь его задачи\.$/g,(m,n)=>[`This is the whole path to the goal: ${n} stages. You are where the “You are here” mark is. Tap a stage to see its tasks.`,`Voici tout le chemin vers l’objectif : ${n} étapes. Tu es là où se trouve « Tu es ici ». Touche une étape pour voir ses tâches.`]],
 [/^(\d+) (?:открытый вопрос|открытых вопроса|открытых вопросов)$/g,(m,n)=>[`${n} open ${pl.en(+n,'question','questions')}`,`${n} ${pl.fr(+n,'question ouverte','questions ouvertes')}`]],
 [/Шаг (\d+) из (\d+):/g,(m,a,b)=>[`Step ${a} of ${b}:`,`Étape ${a} sur ${b} :`]],
-[/Сделала шаг — поставь галочку в кружке\. Готово (\d+) из (\d+)\./g,(m,a,b)=>[`Done a step? Tick its circle. Done ${a} of ${b}.`,`Étape faite ? Coche son cercle. Fait ${a} sur ${b}.`]],
+[/Шаг готов — поставь галочку в кружке\. Готово (\d+) из (\d+)\./g,(m,a,b)=>[`Done a step? Tick its circle. Done ${a} of ${b}.`,`Étape faite ? Coche son cercle. Fait ${a} sur ${b}.`]],
 [/^(\d+) (?:задача|задачи|задач)$/g,(m,n)=>[`${n} ${pl.en(+n,'task','tasks')}`,`${n} ${pl.fr(+n,'tâche','tâches')}`]],
 [/Загрузить результат: /g,()=>['Upload the result: ','Déposer le résultat : ']],
 [/Шаг (\d+) выполнен: /g,(m,a)=>[`Step ${a} done: `,`Étape ${a} faite : `]],
@@ -467,6 +472,7 @@ function tr(text){
  const lead=text.match(/^\s*/)[0],trail=text.match(/\s*$/)[0],core=text.trim();
  if(EX[core])return lead+EX[core][li]+trail;
  if(CT&&CT[core])return lead+CT[core]+trail;
+ if(BT&&BT[core])return lead+BT[core]+trail; /* описания общих материалов переведены вместе со встроенным курсом */
  if(content().has(core))return text;
  const masks=[];let s=core;
  s=s.replace(/«([^«»]+)»/g,(m,x)=>{if(EX[x])return '«'+EX[x][li]+'»';masks.push(x);return '«'+(masks.length-1)+'»'});
