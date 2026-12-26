@@ -371,6 +371,8 @@ const P=[
 [/сдано (\d+) из (\d+)/g,(m,a,b)=>[`submitted ${a} of ${b}`,`rendu ${a} sur ${b}`]],
 [/Сделано (\d+) из (\d+)/g,(m,a,b)=>[`Done ${a} of ${b}`,`Fait ${a} sur ${b}`]],
 [/Отмечай шаги по ходу — нажми на номер\./g,()=>['Tick steps as you go — tap the number.','Coche les étapes au fur et à mesure — touche le numéro.']],
+[/Запланировано ([\d.,]+) из ([\d.,–]+) ч/g,(m,a,b)=>[`Planned: ${a} of ${b} h`,`Prévu : ${a} sur ${b} h`]],
+[/Запланировано ([\d.,]+) ч \(пауза\)/g,(m,a)=>[`Planned: ${a} h (break)`,`Prévu : ${a} h (pause)`]],
 [/занято ([\d.,]+) ч из ([\d.,–]+)/g,(m,a,b)=>[`booked ${a} h of ${b}`,`occupé ${a} h sur ${b}`]],
 [/([\d.,]+) ч из ([\d.,–]+)/g,(m,a,b)=>[`${a} h of ${b}`,`${a} h sur ${b}`]],
 [/около ([\d.,]+) ч/g,(m,a)=>[`about ${a} h`,`env. ${a} h`]],
@@ -478,6 +480,7 @@ function tr(text){
  s=s.replace(/«([^«»]+)»/g,(m,x)=>{if(EX[x])return '«'+EX[x][li]+'»';masks.push(x);return '«'+(masks.length-1)+'»'});
  for(const p of prot()){if(s.includes(p)){s=s.split(p).join(''+masks.length+'');masks.push(p)}}
  s=months(s);
+ if(lang==='en')s=s.replace(/(\d),(?=\d)/g,'$1.'); /* 4,7 → 4.7 */
  for(const [re,f] of P2)s=s.replace(re,(...a)=>f(...a)[li]);
  for(const [re,p] of PHRE)s=s.replace(re,(m,pre)=>pre+p[li+1]);
  if(/[А-Яа-яЁё]/.test(s))return text;
