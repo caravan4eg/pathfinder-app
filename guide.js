@@ -24,34 +24,46 @@ const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+L(' и ',' and ',' 
 
 /* ---------- вопросы ---------- */
 const GOALS=[
- {id:'alternance',ready:1,t:['Контракт alternance','Apprenticeship contract (alternance)','Contrat d’alternance'],s:['Работы для портфолио, отклики, договор','Portfolio work, applications, contract','Portfolio, candidatures, contrat']},
- {id:'seo',t:['SEO','SEO','SEO']},{id:'social',t:['Соцсети','Social media','Réseaux sociaux']},{id:'data',t:['Аналитика','Analytics','Analyse de données']},
- {id:'other',t:['Другая тема','Another topic','Un autre sujet']}];
+ {id:'alternance',ready:1,t:['Alternance','Apprenticeship (alternance)','Une alternance'],s:['Учёба и работа по одному контракту','Study and work under one contract','Études et travail avec un même contrat']},
+ {id:'stage',ready:1,t:['Стажировка','Internship','Un stage'],s:['На несколько месяцев, во время учёбы','A few months, during your studies','Quelques mois, pendant les études']},
+ {id:'job',ready:1,t:['Первая работа','First job','Un premier emploi'],s:['Постоянный или временный договор','Permanent or fixed-term contract','En CDI ou en CDD']},
+ {id:'other',t:['Другая профессия или тема','Another job or topic','Un autre métier ou sujet']}];
+const ready=id=>GOALS.some(g=>g.id===id&&g.ready);
+/* вариант основы под цель человека: {alternance:…, stage:…, job:…} → одно значение, чужие задачи убраны */
+const pick=(v,aim)=>Array.isArray(v)?v.filter(x=>!(x&&x.aim&&x.aim!==aim)).map(x=>pick(x,aim)):v&&typeof v==='object'?('alternance' in v&&'job' in v?pick(v[aim],aim):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,pick(x,aim)]))):v;
+const VAR={};
+const baseFor=goal=>{const aim=ready(goal)?goal:'alternance';return VAR[aim]=VAR[aim]||Object.assign(pick(window.PF_BASES.junior,aim),{aim})};
 const HAVE=[
  {id:'ga',t:['Google Analytics','Google Analytics','Google Analytics'],c:['GA4','GA4','GA4']},
  {id:'seo',t:['Основы SEO','SEO basics','Bases du SEO'],c:['SEO','SEO','SEO']},
+ {id:'mailing',t:['Рассылки','Email marketing','Emailing'],c:['Brevo','Brevo','Brevo']},
  {id:'ads',t:['Google Ads','Google Ads','Google Ads'],c:['Google Ads','Google Ads','Google Ads']},
  {id:'social',t:['Веду соцсети','I run social media accounts','Je gère des réseaux sociaux']},
  {id:'cv',t:['CV и LinkedIn готовы','CV and LinkedIn are ready','CV et LinkedIn prêts']},
  {id:'talk',t:['Есть опыт собеседований','I have interview experience','J’ai déjà passé des entretiens']},
- {id:'school',t:['Место в учебной программе есть','I have a place in a programme','J’ai une place dans une formation']}];
+ {id:'school',aim:'alternance',t:['Место в учебной программе есть','I have a place in a programme','J’ai une place dans une formation']}];
 const HOURS=[3,5,8,12];
+const haveFor=goal=>HAVE.filter(x=>!x.aim||x.aim===goal);
 const DUE=[
- {id:'sept',t:['К началу учёбы в сентябре','By the start of classes in September','Pour la rentrée de septembre']},
+ {id:'sept',aim:['alternance'],t:['К началу учёбы в сентябре','By the start of classes in September','Pour la rentrée de septembre']},
+ {id:'m3',aim:['stage','job'],months:3,t:['Через 3 месяца','In 3 months','Dans 3 mois']},
+ {id:'m6',aim:['stage','job'],months:6,t:['Через полгода','In 6 months','Dans 6 mois']},
  {id:'fast',t:['Как можно скорее','As soon as possible','Le plus vite possible'],s:['Оставлю только обязательное','I will keep only the essentials','Je ne garde que l’essentiel']},
  {id:'free',t:['Без срока, в своём темпе','No deadline, at my own pace','Sans échéance, à mon rythme']}];
-/* к какому сентябрю: после 1 июля до ближайшего уже не успеть */
-const target=today=>{const y=+today.slice(0,4);return (today.slice(5)>'07-01'?y+1:y)+'-08-31'};
+const dueFor=goal=>DUE.filter(x=>!x.aim||x.aim.includes(goal));
+/* к какому дню: сентябрь (после 1 июля до ближайшего уже не успеть), 3 или 6 месяцев от сегодня, либо срока нет */
+const target=(due,today)=>{const d=DUE.find(x=>x.id===due),y=+today.slice(0,4);
+ return due==='sept'?(today.slice(5)>'07-01'?y+1:y)+'-08-31':d&&d.months?add(today,Math.round(d.months*30.44)):null};
 
 /* ---------- правила: ответы → маршрут ---------- */
 function build(ans,today){
- const B=window.PF_BASES[ans.goal]||window.PF_BASES.alternance,known=new Set(ans.have||[]),off=new Set(ans.off||[]),stay=new Set(ans.on||[]),pace=ans.hours||5;
+ const B=baseFor(ans.goal),known=new Set((ans.have||[]).filter(id=>haveFor(B.aim).some(x=>x.id===id))),off=new Set(ans.off||[]),stay=new Set(ans.on||[]),pace=ans.hours||5;
  const hOf=t=>t.hKnown&&known.has(t.hKnown[0])?t.hKnown[1]:t.h;
  /* окно приёма заявок: нужно, только если места в программе ещё нет; за три дня до конца приёма на него уже не успеть */
  const win=known.has('school')?null:(B.windows||[]).find(w=>add(today,3)<=w.close)||null;
- const missed=!known.has('school')&&win&&win.id!=='main';
+ const missed=win&&win.id!=='main';
  const all=B.stages.map(s=>Object.assign({},s,{tasks:s.tasks.filter(t=>!(t.skip&&known.has(t.skip)))}));
- const tgt=ans.due==='sept'?target(today):null,dropped=new Set();
+ const tgt=target(ans.due,today),dropped=new Set();
  if(ans.due==='fast')all.forEach(s=>s.tasks.forEach(t=>{if(t.cut&&!stay.has(t.k))dropped.add(t.k)}));
  let P=plan();
  if(tgt&&P.finish>tgt)for(const t of all.flatMap(s=>s.tasks).filter(t=>t.cut&&!off.has(t.k)&&!stay.has(t.k)).sort((a,b)=>a.cut-b.cut)){dropped.add(t.k);P=plan();if(P.finish<=tgt)break}
@@ -115,7 +127,7 @@ function build(ans,today){
   if(tgt){const gap=Math.floor(diff(P.finish,tgt)/7);
    if(P.finish>tgt){const need=HOURS.find(h=>h>pace&&build(Object.assign({},ans,{hours:h}),today).plan.finish<=tgt);
     N.push(L(`К ${fd(tgt)} при ${pace} ч в неделю не успеть, говорю честно.`,`At ${pace} h a week you will not make it by ${fd(tgt)}, to be honest.`,`À ${pace} h par semaine, ce ne sera pas prêt pour le ${fd(tgt)}, je préfère le dire.`)+(need?L(` Получится, если найдёшь ${need} ч.`,` It works if you can find ${need} h.`,` C’est possible avec ${need} h.`):''))}
-   else if(gap>=2)N.push(L(`До сентября остаётся запас: ${wks(gap)}. Пригодится на сессию, болезнь и отдых.`,`That leaves ${wks(gap)} to spare before September, for exams, illness and rest.`,`Il reste ${wks(gap)} de marge avant septembre, pour les examens, les imprévus et le repos.`))}
+   else if(gap>=2)N.push(L(`До срока остаётся запас: ${wks(gap)}. Пригодится на сессию, болезнь и отдых.`,`That leaves ${wks(gap)} to spare before your deadline, for exams, illness and rest.`,`Il reste ${wks(gap)} de marge avant l’échéance, pour les examens, les imprévus et le repos.`))}
   if(cut.length)N.push((ans.due==='fast'||P.finish>tgt?L('Оставила только главное, убрала: ','I kept only the essentials and removed: ','J’ai gardé l’essentiel et retiré : '):L('Чтобы уложиться в срок, убрала необязательное: ','To meet the deadline, I removed optional tasks: ','Pour tenir l’échéance, j’ai retiré du facultatif : '))+join(cut)+L('. Вернуть можно в «Поправить».','. You can bring them back under Adjust.','. Tu peux les remettre avec « Ajuster ».'));
   return N}
 }
@@ -136,17 +148,17 @@ function toRoute(b){const B=b.base,P=b.plan,D={en:{},fr:{}},src=window.PF_ROUTE.
   proof:t.key||t.course?'req':'opt',materials:t.mat||[],due:t.due,hours:t.hrs,mode:t.real?'реальная':'учебная',course:t.course?true:undefined,gives:t.gives&&T(t.gives)})));
  const rnd=Math.random().toString(36).slice(2,6),h=b.pace;
  const hard=[];if(b.win&&P.stages.some(s=>s.tasks.some(t=>t.apply))){hard.push({date:b.win.open,title:T(['Mon Master: открыт приём заявок','Mon Master: applications open','Mon Master : ouverture des candidatures'])},{date:b.win.close,title:T(['Mon Master: последний день заявок','Mon Master: last day to apply','Mon Master : dernier jour de candidature'])})}
- return JSON.parse(JSON.stringify({format:'pathfinder-route',formatVersion:1,id:B.id+'-'+b.today.replace(/-/g,'')+'-'+rnd,version:1,lang:'ru',
+ return JSON.parse(JSON.stringify({format:'pathfinder-route',formatVersion:1,id:B.id+'-'+B.aim+'-'+b.today.replace(/-/g,'')+'-'+rnd,version:1,lang:'ru',
   title:T(B.title),goal:T(B.goal),goalLong:T(B.goalLong),domain:T(B.domain),finish:{label:T(B.finish),date:P.finish},
   period:{label:T(['ru','en','fr'].map(per)),load:T([`${h} ч в неделю`,`${h} h per week`,`${h} h par semaine`])},
-  learner:{name:'',title:T(['Путешественник','Traveller','Voyageur']),about:T(['ищет alternance в цифровом маркетинге во Франции','looking for a digital marketing apprenticeship in France','cherche une alternance en marketing digital en France']),gen:'кандидата на alternance',cvAbout:T(['ищет alternance в цифровом маркетинге','looking for a digital marketing apprenticeship','cherche une alternance en marketing digital']),eduHint:T(['Программа, школа, годы учёбы','Programme, school, years','Formation, école, années'])},
+  learner:{name:'',title:T(['Путешественник','Traveller','Voyageur']),about:T(B.about),gen:'начинающего маркетолога',cvAbout:T(B.about),eduHint:T(['Программа, школа, годы учёбы','Programme, school, years','Formation, école, années'])},
   sections:{docs:true,portfolio:true,cv:true},cv:{target:T(B.cv)},
   stages:P.stages.map(s=>({title:T(s.title),short:T(s.short||s.title),what:T(s.what),from:s.from,to:s.to,goal:T(s.goal),topics:s.topics.map(T),result:T(s.result),art:s.art})),
   hardDates:hard,materials,tasks,recurring:[],
   glossary:src.glossary.map(g=>({en:g.en,fr:g.fr,ru:g.ru,text:old(g.text),section:old(g.section)})),
   i18n:D,
   /* из чего собрано: по этим ответам сова сможет пересобрать маршрут */
-  guide:{base:B.id,baseVersion:B.version,answers:b.ans,built:b.today}}))}
+  guide:{base:B.id,aim:B.aim,baseVersion:B.version,answers:b.ans,built:b.today}}))}
 
 /* ---------- экран ---------- */
 const SK='pf-guide';let G=null;
@@ -165,36 +177,35 @@ function html(ctx){const g=load();
  const back=g.step>1?`<button class="lnk small" data-gd-back>${L('Назад','Back','Retour')}</button>`:'';
  const prog=g.step<=4?`<div class="gd-prog"><span>${L(`Вопрос ${g.step} из 4`,`Question ${g.step} of 4`,`Question ${g.step} sur 4`)}</span><i style="--w:${g.step*25}%"></i></div>`:'';
  let b='';
- if(g.step===1&&g.goal&&g.goal!=='alternance'){const o=GOALS.find(x=>x.id===g.goal);
-  b=talk(ctx.owlThink,g.goal==='other'?L('Для другой темы проверенного маршрута пока нет','There is no tested route for other topics yet','Je n’ai pas encore de parcours éprouvé pour un autre sujet'):L(`Для цели «${tx(o.t)}» проверенного маршрута пока нет`,`There is no tested “${tx(o.t)}” route yet`,`Je n’ai pas encore de parcours éprouvé « ${tx(o.t)} »`),
-    L('Собирать наугад не буду. Сейчас я хорошо знаю одну дорогу: к контракту alternance в маркетинге.','I will not guess. Right now I know one road well: to a marketing apprenticeship contract.','Je ne vais pas improviser. Pour l’instant, je connais bien une seule route : celle du contrat d’alternance en marketing.'))
-   +`${g.goal==='other'?`<label class="small" for="gdw">${L('Какая тема тебе интересна?','Which topic interests you?','Quel sujet t’intéresse ?')}</label><input class="fld" id="gdw" maxlength="80" value="${esc(ctx.interest||'')}"><button class="btn sec" id="gdws">${L('Передать автору, без имени','Tell the author, no name attached','Transmettre à l’auteur, sans ton nom')}</button>`:`<p class="small muted">${L('Передам автору, что эта тема тебе нужна. Без имени.','I will tell the author you need this topic. No name attached.','Je dirai à l’auteur que ce sujet t’intéresse, sans ton nom.')}</p>`}
-   <button class="btn pri" data-gd-goal="alternance">${L('Посмотреть маршрут к alternance','See the apprenticeship route','Voir le parcours alternance')}</button>
-   <button class="btn sec" data-gd-claude>${L('Собрать свой маршрут в чате Claude','Build my own route in a Claude chat','Créer mon parcours dans un chat Claude')}</button>
-   <button class="lnk small" data-gd-ungoal>${L('Выбрать другую цель','Choose another goal','Choisir un autre objectif')}</button>`}
- else if(g.step===1)b=prog+talk(ctx.owl,ctx.forced?L('Привет! Я Сова, твой проводник','Hi! I’m the Owl, your guide','Bonjour ! Je suis la Chouette, ton guide'):L('Соберём новый маршрут','Let’s build a new route','Créons un nouveau parcours'),L('Помогу дойти до alternance в маркетинге: составлю план по неделям, от первых навыков до заявок. Хватит четырёх коротких ответов. К чему идём?','I will help you get a marketing apprenticeship in France, with a week-by-week plan from first skills to applications. Four short answers are enough. Where are we going?','Je t’aide à décrocher une alternance en marketing, avec un plan semaine par semaine, des premières compétences aux candidatures. Quatre réponses courtes suffisent. Quel est ton objectif ?'))
-  +`<div class="gd-list">${GOALS.map(o=>opt(`data-gd-goal="${o.id}"`,g.goal===o.id,tx(o.t),o.s&&tx(o.s),o.ready||o.id==='other'?'':L('скоро','soon','bientôt'))).join('')}</div>
+ if(g.step===1&&g.goal&&!ready(g.goal)){
+  b=talk(ctx.owlThink,L('Для другой темы проверенного маршрута пока нет','There is no tested route for other topics yet','Je n’ai pas encore de parcours éprouvé pour un autre sujet'),
+    L('Собирать наугад не буду. Сейчас я хорошо знаю одну дорогу: к профессии Junior Marketing Specialist.','I will not guess. Right now I know one road well: to becoming a Junior Marketing Specialist.','Je ne vais pas improviser. Pour l’instant, je connais bien une seule route : celle du métier de Junior Marketing Specialist.'))
+   +`<label class="small" for="gdw">${L('Какая тема тебе интересна?','Which topic interests you?','Quel sujet t’intéresse ?')}</label><input class="fld" id="gdw" maxlength="80" value="${esc(ctx.interest||'')}"><button class="btn sec" id="gdws">${L('Передать автору, без имени','Tell the author, no name attached','Transmettre à l’auteur, sans ton nom')}</button>
+   <button class="btn pri" data-gd-ungoal>${L('Вернуться к маркетингу','Back to marketing','Revenir au marketing')}</button>
+   <button class="btn sec" data-gd-claude>${L('Собрать свой маршрут в чате Claude','Build my own route in a Claude chat','Créer mon parcours dans un chat Claude')}</button>`}
+ else if(g.step===1)b=prog+talk(ctx.owl,ctx.forced?L('Привет! Я Сова, твой проводник','Hi! I’m the Owl, your guide','Bonjour ! Je suis la Chouette, ton guide'):L('Соберём новый маршрут','Let’s build a new route','Créons un nouveau parcours'),L('Помогу стать Junior Marketing Specialist: составлю план по неделям, от навыков и портфолио до откликов. Хватит четырёх коротких ответов. Что ищешь для начала?','I will help you become a Junior Marketing Specialist, with a week-by-week plan from skills and portfolio to applications. Four short answers are enough. What are you looking for first?','Je t’aide à devenir Junior Marketing Specialist, avec un plan semaine par semaine, des compétences et du portfolio aux candidatures. Quatre réponses courtes suffisent. Que cherches-tu pour commencer ?'))
+  +`<div class="gd-list">${GOALS.map(o=>opt(`data-gd-goal="${o.id}"`,g.goal===o.id,tx(o.t),o.s&&tx(o.s))).join('')}</div>
   ${ctx.forced&&ctx.login?`<button class="btn sec" data-gd-login>${L('У меня уже есть аккаунт','I already have an account','J’ai déjà un compte')}</button>`:''}${ctx.old?`<button class="lnk small" data-gd-skip>${L('Оставить прежний маршрут','Keep the previous route','Garder l’ancien parcours')}</button>`:''}
   <div class="gd-lang">${['ru','en','fr'].map(l=>`<button class="gchip ${lang()===l?'on':''}" data-gd-lang="${l}" aria-pressed="${lang()===l}">${l.toUpperCase()}</button>`).join('')}</div>${ctx.forced&&window.PF_ABOUT?`<p class="gd-about"><a class="lnk small" href="#about">${PF_ABOUT.link()}</a></p>`:''}`;
  else if(g.step===2)b=prog+talk(ctx.owl,L('Что у тебя уже есть?','What do you already have?','Qu’as-tu déjà ?'),L('Отметь всё, что подходит. Лишнее уберу.','Tick everything that applies. I will remove what you do not need.','Coche tout ce qui s’applique. Je retirerai le superflu.'))
-  +`<div class="gd-list two">${HAVE.map(o=>opt(`data-gd-have="${o.id}"`,g.have.includes(o.id),tx(o.t))).join('')}</div><button class="btn pri" data-gd-next>${g.have.length?L('Дальше','Next','Suivant'):L('Пока ничего, начну с нуля','Nothing yet, I start from zero','Rien encore, je pars de zéro')}</button>`;
+  +`<div class="gd-list two">${haveFor(g.goal).map(o=>opt(`data-gd-have="${o.id}"`,g.have.includes(o.id),tx(o.t))).join('')}</div><button class="btn pri" data-gd-next>${g.have.length?L('Дальше','Next','Suivant'):L('Пока ничего, начну с нуля','Nothing yet, I start from zero','Rien encore, je pars de zéro')}</button>`;
  else if(g.step===3)b=prog+talk(ctx.owl,L('Сколько часов в неделю есть на маршрут?','How many hours a week do you have?','Combien d’heures par semaine as-tu ?'),L('Лучше меньше, но каждую неделю. От этого зависит финиш.','Less but every week is better. The finish date depends on it.','Mieux vaut peu mais chaque semaine. La date de fin en dépend.'))
   +`<div class="gd-list two">${HOURS.map((h,i)=>opt(`data-gd-hours="${h}"`,g.hours===h,hName(h),[L('пара вечеров','a couple of evenings','deux soirées'),L('час по будням','an hour on weekdays','une heure en semaine'),L('один полный день','one full day','une journée entière'),L('полтора дня','a day and a half','un jour et demi')][i])).join('')}</div>`;
- else if(g.step===4)b=prog+talk(ctx.owl,L('К какому сроку нужен контракт?','When do you need the contract?','Pour quand te faut-il le contrat ?'))
-  +`<div class="gd-list">${DUE.map(o=>opt(`data-gd-due="${o.id}"`,g.due===o.id,tx(o.t),o.id==='sept'?L('до '+fy(target(ctx.today)),'by '+fy(target(ctx.today)),'avant le '+fy(target(ctx.today))):o.s&&tx(o.s))).join('')}</div>`;
+ else if(g.step===4)b=prog+talk(ctx.owl,g.goal==='stage'?L('К какому сроку нужна стажировка?','When do you need the internship?','Pour quand te faut-il le stage ?'):g.goal==='job'?L('К какому сроку нужна работа?','When do you need the job?','Pour quand te faut-il l’emploi ?'):L('К какому сроку нужен контракт?','When do you need the contract?','Pour quand te faut-il le contrat ?'))
+  +`<div class="gd-list">${dueFor(g.goal).map(o=>opt(`data-gd-due="${o.id}"`,g.due===o.id,tx(o.t),target(o.id,ctx.today)?L('до '+fy(target(o.id,ctx.today)),'by '+fy(target(o.id,ctx.today)),'avant le '+fy(target(o.id,ctx.today))):o.s&&tx(o.s))).join('')}</div>`;
  else b=draft(ctx,g);
  return `<div class="gd" data-noi18n>${b}${back}</div>`}
 
 function draft(ctx,g){const D=build(g,ctx.today),P=D.plan,n=P.stages.length,nt=P.stages.reduce((a,s)=>a+s.tasks.length,0),sh={day:'numeric',month:'short'};
  const edit=g.edit?`<section class="card gd-edit"><h2>${L('Что поправить?','What should change?','Que faut-il ajuster ?')}</h2>
   <h3>${L('Часов в неделю','Hours a week','Heures par semaine')}</h3>${chips('gd-hours',HOURS.map(h=>({id:h,t:hName(h)})),x=>x.id===g.hours)}
-  <h3>${L('Срок','Deadline','Échéance')}</h3>${chips('gd-due',DUE.map(o=>({id:o.id,t:tx(o.t)})),x=>x.id===g.due)}
-  <h3>${L('Уже есть','Already have','Déjà acquis')}</h3>${chips('gd-have',HAVE.map(o=>({id:o.id,t:tx(o.t)})),x=>g.have.includes(x.id))}
+  <h3>${L('Срок','Deadline','Échéance')}</h3>${chips('gd-due',dueFor(D.base.aim).map(o=>({id:o.id,t:tx(o.t)})),x=>x.id===g.due)}
+  <h3>${L('Уже есть','Already have','Déjà acquis')}</h3>${chips('gd-have',haveFor(D.base.aim).map(o=>({id:o.id,t:tx(o.t)})),x=>g.have.includes(x.id))}
   <h3>${L('Задачи','Tasks','Tâches')}</h3><p class="small muted">${L('Сними галочку, и задача уйдёт из маршрута. Звёздочкой отмечены обязательные.','Untick a task to remove it. Stars mark the required ones.','Décoche une tâche pour la retirer. L’étoile marque les obligatoires.')}</p>
   <div class="gd-tasks">${D.all.flatMap(s=>s.tasks).map(t=>{const gone=D.dropped.has(t.k),on=!D.off.has(t.k)&&!gone;return `<label class="gd-t"><input type="checkbox" data-gd-task="${t.k}" ${on?'checked':''} ${t.lock?'disabled':''}><span>${t.key?'★ ':''}${esc(tx(t.title))}${gone?` <small class="muted">${L('убрала ради срока','removed for the deadline','retirée pour l’échéance')}</small>`:''}</span></label>`}).join('')}</div></section>`:'';
  return talk(ctx.owl,L('Вот маршрут под твои ответы','Here is a route that fits your answers','Voici un parcours adapté à tes réponses'),L('Это черновик, его можно менять.','It is a draft, and you can change it.','C’est un brouillon, tu peux le modifier.'))
  +`<section class="card gd-why"><h2>${L('Почему он такой','Why it looks like this','Pourquoi ce parcours')}</h2><ul>${D.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>${edit}
- <section class="card gd-plan"><h2>${esc(tx(D.base.goal))}</h2><p class="small muted">${L(`${n} ${plr(n,'этап','этапа','этапов')}, ${nt} ${plr(nt,'задача','задачи','задач')}, финиш ${fy(P.finish)}`,`${n} stages, ${nt} tasks, finish on ${fy(P.finish)}`,`${n} étapes, ${nt} tâches, fin le ${fy(P.finish)}`)}</p>
+ <section class="card gd-plan"><h2>${esc(tx(D.base.goal))}</h2><p class="small">${esc(tx(D.base.title))}</p><p class="small muted">${L(`${n} ${plr(n,'этап','этапа','этапов')}, ${nt} ${plr(nt,'задача','задачи','задач')}, финиш ${fy(P.finish)}`,`${n} stages, ${nt} tasks, finish on ${fy(P.finish)}`,`${n} étapes, ${nt} tâches, fin le ${fy(P.finish)}`)}</p>
  <ol>${P.stages.map((s,i)=>`<li><details data-gd-st="${s.k}"><summary><span class="gd-n">${i+1}</span><span class="gd-st"><b>${esc(tx(s.title))}</b><small>${fd(s.from,0,sh)} — ${fd(s.to,0,sh)}</small></span></summary><ul>${s.tasks.map(t=>`<li>${t.key?'★ ':''}${esc(tx(t.title))} <small class="muted">${L('до','by','avant le')} ${fd(t.due,0,sh)}, ${t.hrs<1?Math.round(t.hrs*60)+' '+L('мин','min','min'):num(t.hrs)+' '+L('ч','h','h')}</small></li>`).join('')}</ul></details></li>`).join('')}</ol></section>
  <div class="gd-act"><button class="btn pri" data-gd-start>${L('Начать','Start','Commencer')}</button><button class="btn sec" data-gd-edit aria-expanded="${!!g.edit}">${g.edit?L('Готово','Done','Terminé'):L('Поправить','Adjust','Ajuster')}</button></div>`}
 
@@ -204,7 +215,7 @@ function bind(root,ctx){const g=load(),on=(s,f)=>root.querySelectorAll('['+s+']'
  /* перерисовка на месте: страница не прыгает, фокус остаётся на той же кнопке, раскрытые этапы не закрываются */
  const same=(attr,v)=>{keep();const y=scrollY,o=[...document.querySelectorAll('[data-gd-st][open]')].map(d=>d.dataset.gdSt);ctx.redraw();o.forEach(k=>{const d=document.querySelector(`[data-gd-st="${k}"]`);if(d)d.open=true});scrollTo(0,y);const b=attr&&document.querySelector(`[${attr}="${v}"]`);if(b)b.focus({preventScroll:true})};
  on('data-gd-back',()=>{if(g.step===5)g.edit=0;step(g.step-1)});
- on('data-gd-goal',v=>{g.goal=v;if(v==='alternance'){if(ctx.onStep)ctx.onStep('goal');step(2)}else{if(v!=='other')ctx.onInterest(tx(GOALS.find(x=>x.id===v).t,'ru')).catch(()=>{});step(1)}});
+ on('data-gd-goal',v=>{if(g.goal!==v)g.due='';g.goal=v;if(ready(v)){if(ctx.onStep)ctx.onStep('goal');step(2)}else step(1)});
  on('data-gd-ungoal',()=>{g.goal='';step(1)});
  on('data-gd-next',()=>step(3));
  on('data-gd-have',v=>{g.have=g.have.includes(v)?g.have.filter(x=>x!==v):g.have.concat(v);same('data-gd-have',v)});
