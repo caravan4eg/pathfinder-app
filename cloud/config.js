@@ -11,3 +11,5 @@ window.PF_FIREBASE = {
   messagingSenderId: "626855028511",
   appId: "1:626855028511:web:ac9b878af49b4cb286322a"
 };
+/* Кто отвечает за приложение: показывается на экране «О приложении». Пусто — строки нет. */
+window.PF_AUTHOR = {name: '', mail: ''};

@@ -8,11 +8,12 @@ import {initializeApp} from 'firebase/app';
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile,
-  signOut, connectAuthEmulator, useDeviceLanguage
+  signOut, connectAuthEmulator, useDeviceLanguage, deleteUser, EmailAuthProvider,
+  reauthenticateWithCredential, reauthenticateWithPopup
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache,
-  doc, getDoc, setDoc, collection, getDocs, onSnapshot, connectFirestoreEmulator, terminate, clearIndexedDbPersistence
+  doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, connectFirestoreEmulator, terminate, clearIndexedDbPersistence
 } from 'firebase/firestore';
 
 /* коды ошибок Firestore → коды, которые понимает слой синхронизации */
@@ -60,7 +61,8 @@ export function start(config, opts = {}) {
   };
   const who = () => user && {
     uid: user.uid, email: user.email || '', name: user.displayName || '', photo: user.photoURL || '',
-    google: user.providerData.some(p => p.providerId === 'google.com')
+    google: user.providerData.some(p => p.providerId === 'google.com'),
+    password: user.providerData.some(p => p.providerId === 'password')
   };
   const me = {
     id: async () => user && user.uid,
@@ -94,6 +96,18 @@ export function start(config, opts = {}) {
       return r;
     },
     reset: email => sendPasswordResetEmail(auth, email),
+    /* удаление аккаунта: сначала подтверждаем, что это он (пароль или Google), потом стираем все данные, потом сам аккаунт */
+    async remove(routeIds, pw) {
+      const u = auth.currentUser;
+      if (u.providerData.some(p => p.providerId === 'password')) await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, pw || ''));
+      else await reauthenticateWithPopup(u, new GoogleAuthProvider());
+      const at = 'users/' + u.uid + '/', parts = ['pf', 'pf_tasks', 'pf_lists'];
+      const ids = new Set(routeIds);
+      (await getDocs(collection(fs, at + 'pf_routes'))).docs.forEach(d => ids.add(d.id));
+      const cols = [...parts, ...[...ids].flatMap(id => parts.map(p => 'routes/' + id + '/' + p)), 'pf_prefs', 'pf_routes'];
+      for (const c of cols) await Promise.all((await getDocs(collection(fs, at + c))).docs.map(d => deleteDoc(d.ref)));
+      await deleteUser(u);
+    },
     /* выход: копия данных этого аккаунта на устройстве стирается */
     async out() {
       await signOut(auth);
