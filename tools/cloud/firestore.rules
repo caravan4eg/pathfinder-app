@@ -6,5 +6,23 @@ service cloud.firestore {
     match /users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Счётчик шагов без личных данных: добавить может любой, изменить и удалить — никто. Читает сводка #stats.
+    match /events/{id} {
+      allow list: if request.query.limit <= 300;
+      allow create: if request.resource.data.keys().hasOnly(['e','l','s','d'])
+        && request.resource.data.e in ['open','goal','draft','start','task','step','done','back','week2','login']
+        && request.resource.data.l in ['ru','en','fr']
+        && request.resource.data.s is string && request.resource.data.s.size() <= 20
+        && request.resource.data.d is string && request.resource.data.d.size() == 10;
+    }
+    // Отзывы и предложенные темы: с сайта их можно только отправить. Читать — в консоли Firebase, раздел Data.
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['k','t','m','l','d'])
+        && request.resource.data.k in ['feedback','interest']
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 2000
+        && request.resource.data.m is string && request.resource.data.m.size() <= 200
+        && request.resource.data.l in ['ru','en','fr']
+        && request.resource.data.d is string && request.resource.data.d.size() == 10;
+    }
   }
 }
