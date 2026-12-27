@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>PathFinder</title><link rel="artifact-thumbnail" href="thumb.png">
-<meta property="og:title" content="PathFinder · ton parcours vers l’alternance en marketing"><meta property="og:description" content="Quatre questions, un plan semaine par semaine : apprendre, préparer ton portfolio, candidater."><meta name="description" content="Quatre questions, un plan semaine par semaine vers une alternance en marketing : apprendre, préparer ton portfolio, candidater.">
+<meta property="og:title" content="PathFinder · ton parcours vers un premier poste en marketing"><meta property="og:description" content="Quatre questions, un plan semaine par semaine : apprendre, préparer ton portfolio, candidater."><meta name="description" content="Quatre questions, un plan semaine par semaine vers une alternance, un stage ou un premier emploi en marketing : apprendre, préparer ton portfolio, candidater.">
 <meta property="og:image" content="thumb.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#244F47"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PathFinder"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>/* своя страница (не внутри Claude): ставится как приложение, работает без сети */window.PF_STANDALONE=(function(){try{return window.top===window}catch(e){return false}})();if(window.PF_STANDALONE&&"serviceWorker" in navigator&&location.protocol!=="file:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script>
 
@@ -831,7 +831,7 @@ button.jr:hover .sp b{color:var(--acc)}
 <script src="course.fr.js"></script><script src="course.en.js"></script>
 <script>window.PF_COURSE_I18N_BUILTIN=window.PF_COURSE_I18N;if(window.PF_ROUTE_I18N)window.PF_COURSE_I18N=window.PF_ROUTE_I18N</script>
 <script src="i18n.js"></script>
-<script src="base-alternance.js"></script><script src="guide.js"></script>
+<script src="base-junior.js"></script><script src="guide.js"></script>
 <script src="cloud/config.js"></script><script src="count.js"></script><script src="about.js"></script>
 <script>
 {
@@ -1206,7 +1206,7 @@ function matCard(k){const m=M[k],d=MD[k]||'';const inner=`${mIco(m)}<span class=
 const sec=(t,lead)=>`<h3 class="tsec">${t}</h3>${lead?`<p class="lead">${lead}</p>`:''}`;
 const UPL=/в рюкзак|в «Документы»/i;
 function hintHtml(h,i){const m=h.match(/^(.{20,160}?[.!?])\s+(.+)$/s);if(!m||h.length<170)return `<div class="ptx">${esc(h)}</div>`;return `<div class="ptx">${esc(m[1])} <button class="lnk small" data-how="${i}" aria-expanded="false">подробнее</button><span id="hw-${i}" hidden> ${esc(m[2])}</span></div>`}
-function coursePlan(x){const prac=T.find(y=>y.s===x.s&&!y.course&&y.type==='Practice'&&y.o>x.o);const plat=/skillshop/i.test((M[x.mat[0]]||{}).u||'')?'Skillshop (Google)':/hubspot/i.test((M[x.mat[0]]||{}).u||'')?'HubSpot Academy':/semrush/i.test((M[x.mat[0]]||{}).u||'')?'Semrush Academy':'сайте курса';
+function coursePlan(x){const prac=T.find(y=>y.s===x.s&&!y.course&&y.type==='Practice'&&y.o>x.o);const plat=/skillshop/i.test((M[x.mat[0]]||{}).u||'')?'Skillshop (Google)':/hubspot/i.test((M[x.mat[0]]||{}).u||'')?'HubSpot Academy':/semrush/i.test((M[x.mat[0]]||{}).u||'')?'Semrush Academy':/academy\.brevo/i.test((M[x.mat[0]]||{}).u||'')?'Brevo Academy':'сайте курса';
  const P=[['Пройди обучение',`Модули курса — на ${plat}. Новые термины записывай в глоссарий.`],prac?['Потренируйся на практике',`Знания из курса пригодятся в задаче ${prac.id} «${prac.title}».`]:null,['Сдай экзамен','Время, проходной балл и правила пересдачи — на странице экзамена. Прочитай до начала.'],['Сохрани результат','Скачай сертификат или сделай скриншот и добавь его ниже.']].filter(Boolean);
  return `${sec('План выполнения','Это ориентир: уроки и задания даёт сам курс, отмечать шаги не нужно. Результат загрузи в последнем шаге.')}<ol class="plan cplan">${P.map((s,i)=>`<li><span class="num"><span>${i+1}</span></span><div class="sp"><b>${s[0]}</b><div class="ptx">${esc(s[1])}</div>${i===P.length-1&&!closed(x.id)?`<button class="upb" data-upl>${I.up||''}Загрузить</button>`:''}</div></li>`).join('')}</ol>`}
 function taskScr(id){const x=task(id),t=ts(id),st=STAGES[x.s-1];const last=t.subs[t.subs.length-1];const btnTxt=!AI?'Закрыть задачу':t.st==='redo'?'Показать исправленную работу':t.st==='sent'?'Показать ассистенту ещё раз':'Готово — показать ассистенту';
