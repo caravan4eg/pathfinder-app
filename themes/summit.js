@@ -114,16 +114,14 @@
  .d-task .d-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  .d-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;margin-bottom:14px}.d-meta i{width:1px;height:16px;background:var(--line);margin:0 4px}.d-meta .late{color:var(--ms-ink);font-weight:700}.d-meta svg.i{width:15px;height:15px}
  .d-go{width:auto!important;display:inline-flex!important;align-items:center;gap:10px;min-height:50px;padding:0 24px!important;border-radius:999px!important;font-size:17px;font-weight:700}
- .d-pair{display:grid;grid-template-columns:1fr;gap:0}
- @media (min-width:640px){.d-pair{grid-template-columns:1fr 1fr;gap:12px}}
- .d-half{padding:14px 12px!important;display:flex;flex-direction:column;margin:0 0 12px!important}.d-half .d-h h3{font-size:15px}
- .d-cnt{font-weight:700;font-size:15px}
+ .d-all1{display:block;margin-top:10px;min-height:40px}
+ @media (min-width:1100px){.d-grid.d-solo{grid-template-columns:minmax(0,760px);justify-content:center}}
  .d-bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.d-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--pine-light))}
- .d-half ul,.d-chk,.d-all ol{list-style:none;margin:8px 0 4px;padding:0}
- .d-wk li button,.d-chk li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:6px 0;text-align:left;font:500 14.5px/1.25 var(--font-body);color:var(--ink);cursor:pointer}
+ .d-ev ul,.d-chk,.d-all ol{list-style:none;margin:8px 0 4px;padding:0}
+ .d-chk li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:6px 0;text-align:left;font:500 14.5px/1.25 var(--font-body);color:var(--ink);cursor:pointer}
  .d-ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink2) 50%,transparent);display:grid;place-items:center}
  .dn .d-ck{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.d-ck .si{width:13px;height:13px;stroke-width:3.2}
- .d-more{margin-top:auto;align-self:flex-start;font-size:14px}
+ .d-more{font-size:14px}
  .d-ev li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:5px 0;text-align:left;color:var(--ink);cursor:pointer}
  .d-dt{flex:none;display:block;width:3.1em;padding:4px 0;border-radius:10px;background:var(--acc-soft);text-align:center;font:600 12px/1.1 var(--font-body);color:var(--ink2)}
  .d-dt::first-line{font:800 19px/1.1 var(--font-head);color:var(--ink)}

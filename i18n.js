@@ -165,8 +165,10 @@ const EX={
 'Текст маршрута':['Route text','Texte du parcours'],
 'Файл маршрута':['Route file','Fichier du parcours'],
 'Определение и пример':['Definition and example','Définition et exemple'],
-'Всё твоё на шести полках. Новое кладётся кнопкой «+», а что и когда сделано, видно в Журнале на Маршруте.':['Everything of yours on six shelves. Add new things with “+”; what you did and when is in the Log on the Route.','Tout ce qui est à toi, sur six étagères. Ajoute avec « + » ; ce que tu as fait et quand se trouve dans le Journal du Parcours.'],
-'Всё твоё на шести полках':['Everything of yours on six shelves','Tout ce qui est à toi, sur six étagères'],
+'Новое кладётся кнопкой «+», а что и когда сделано, видно в Журнале на Маршруте.':['Add new things with “+”; what you did and when is in the Log on the Route.','Ajoute avec « + » ; ce que tu as fait et quand se trouve dans le Journal du Parcours.'],
+'Работы, сертификаты и портфолио для работодателя, а ещё материалы и заметки':['Your work, certificates and portfolio for employers, plus materials and notes','Tes travaux, certificats et portfolio pour les employeurs, avec tes supports et tes notes'],
+'Совы-подсказки на экранах.':['Owl tips on the screens.','Conseils de la chouette sur les écrans.'],
+'Важные сроки':['Key deadlines','Échéances importantes'],
 'что дал курс и твои находки':['from the course, plus your finds','fourni par le cours et tes trouvailles'],
 'сданное, сертификаты, CV':['submitted work, certificates, CV','travaux rendus, certificats, CV'],
 'отобрано для работодателя':['picked for employers','choisi pour les employeurs'],
@@ -255,7 +257,7 @@ const EX={
 "Аккаунт":["Account","Compte"],
 "Войти":["Sign in","Se connecter"],
 "Выйти":["Sign out","Se déconnecter"],
-"Вы не вошли: данные хранятся только в этом браузере. Войдите, чтобы маршрут хранился в вашем аккаунте и был одинаковым на телефоне и компьютере.":["You’re not signed in: your data is stored only in this browser. Sign in to keep your route in your account and the same on your phone and computer.","Vous n’êtes pas connecté·e : les données restent uniquement dans ce navigateur. Connectez-vous pour garder votre parcours dans votre compte, identique sur téléphone et ordinateur."],
+"Сейчас маршрут и файлы хранятся только в этом браузере и пропадут, если его очистить. Войди бесплатно: они сохранятся в аккаунте и откроются на телефоне и компьютере.":["Right now your route and files are kept only in this browser and will be lost if you clear it. Sign in for free: they will be saved in your account and open on your phone and computer.","Pour l’instant, ton parcours et tes fichiers restent dans ce navigateur et seront perdus si tu l’effaces. Connecte-toi gratuitement : ils seront gardés dans ton compte, sur ton téléphone et ton ordinateur."],
 "Вы вошли как":["Signed in as","Connecté·e en tant que"],
 "Данные хранятся в вашем аккаунте и одинаковы на всех устройствах, где вы вошли. Без интернета изменения сохраняются здесь и уходят в аккаунт, когда связь вернётся.":["Your data is stored in your account and is the same on every device where you’re signed in. Offline, changes are saved here and sent to your account when you’re back online.","Vos données sont stockées dans votre compte et identiques sur tous les appareils où vous êtes connecté·e. Hors ligne, les modifications sont gardées ici et envoyées au compte au retour de la connexion."],
 "Загружаю данные аккаунта…":["Loading your account data…","Chargement des données du compte…"],
@@ -404,6 +406,7 @@ const PHRE=PH.map(p=>[new RegExp(`(^|[^${CYR}])${esc(p[0])}(?![${CYR}])`,'g'),p]
 const pl={en:(n,a,b)=>n==1?a:b,fr:(n,a,b)=>n<2?a:b};
 const DT=`\\d{1,2} [A-Za-zéûÀ-ÿ]+\\.?`;
 const P=[
+[/^Все задачи этапа · (\d+) из (\d+)$/g,(m,a,b)=>[`All stage tasks · ${a} of ${b}`,`Toutes les tâches de l’étape · ${a} sur ${b}`]],
 [/(\d+) мин(?![А-Яа-я])/g,(m,n)=>[`${n} min`,`${n} min`]],
 [/^Модули курса — на (.+)\. Новые термины записывай в глоссарий\.$/g,(m,n)=>[`The course modules are on ${n}. Add new terms to your glossary.`,`Les modules du cours sont sur ${n}. Note les nouveaux termes dans ton glossaire.`]],
 [/Этап пока не пройден: осталось выполнить /g,()=>['This stage is not finished yet. Still to do: ','L’étape n’est pas encore terminée. Il reste : ']],

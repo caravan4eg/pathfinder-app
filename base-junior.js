@@ -9,7 +9,7 @@
    Поля задачи: k — код в основе; aim — задача только для этой цели; skip — что
    человек уже умеет/имеет, и тогда задача не нужна; cut — необязательная, чем
    меньше число, тем раньше сова её убирает, если не хватает времени; apply —
-   подача заявок в окно приёма.
+   подача заявок в окно приёма; show — что из задачи можно показать работодателю.
 
    Состав навыков сверен 26.12.2026 с 13 объявлениями уровня junior (4 «Junior
    Marketing Specialist», 2 CDI, 6 стажировок, 1 alternance; Франция, Бельгия,
@@ -183,7 +183,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
   topics:[['одна мысль на пост и понятный призыв','one idea per post and a clear call to action','une idée par post et un appel à l’action clair'],['тема письма, сегмент, открытия и клики','subject line, segment, opens and clicks','objet, segment, ouvertures et clics']],
   result:['Набор постов в одном стиле и отправленная рассылка с цифрами.','A set of posts in one style and a sent newsletter with its numbers.','Une série de posts dans un même style et une newsletter envoyée, chiffres à l’appui.'],
   tasks:[
-  {k:'kit',key:1,type:'Portfolio',h:4,title:['Набор постов для одного бренда','A set of posts for one brand','Une série de posts pour une marque'],
+  {k:'kit',show:['3 поста с картинками в одном стиле','3 posts with visuals in one style','3 posts avec visuels dans un même style'],key:1,type:'Portfolio',h:4,title:['Набор постов для одного бренда','A set of posts for one brand','Une série de posts pour une marque'],
    why:['Соцсети есть в 11 из 13 вакансий, которые мы сверили, картинки и макеты в 9.','Social media appears in 11 of the 13 job ads we checked, visuals in 9.','Les réseaux sociaux figurent dans 11 des 13 offres que nous avons étudiées, les visuels dans 9.'],
    result:['3 поста с картинками в одном стиле, один из них и на английском.','3 posts with visuals in one style, one of them also in English.','3 posts avec visuels dans un même style, dont un aussi en anglais.'],
    steps:[
@@ -194,7 +194,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
    criteria:[['3 поста: текст, картинка и призыв к действию','3 posts with text, visual and call to action','3 posts avec texte, visuel et appel à l’action'],['Один стиль на всех картинках','One style across all visuals','Un même style pour tous les visuels'],['Один пост есть и на английском','One post is also in English','Un des posts existe aussi en anglais']],mat:['canva']},
   {k:'mailCourse',cut:6,course:1,type:'Learning',h:2,skip:'mailing',title:['Курс Brevo по рассылкам','Brevo email marketing course','Cours d’emailing Brevo'],
    gives:['Как собирать список, писать темы писем и читать цифры. Бесплатно, около 2 часов, есть сертификат.','How to build a list, write subject lines and read the numbers. Free, about 2 hours, with a certificate.','Constituer une liste, écrire un objet, lire les chiffres. Gratuit, environ 2 heures, avec certificat.'],mat:['brevoc']},
-  {k:'news',key:1,type:'Portfolio',h:3.5,real:1,title:['Рассылка в Brevo','A newsletter in Brevo','Une newsletter avec Brevo'],
+  {k:'news',show:['Рассылка с открытиями и кликами','A newsletter with its opens and clicks','Une newsletter avec ouvertures et clics'],key:1,type:'Portfolio',h:3.5,real:1,title:['Рассылка в Brevo','A newsletter in Brevo','Une newsletter avec Brevo'],
    why:['Рассылки упомянуты во всех 13 вакансиях, которые мы сверили.','Email appears in all 13 job ads we checked.','L’emailing figure dans les 13 offres que nous avons étudiées.'],
    result:['Отправленное письмо, открытия, клики и один вывод.','A sent email, its opens and clicks, and one conclusion.','Un e-mail envoyé, ses ouvertures, ses clics et une conclusion.'],
    steps:[
@@ -211,7 +211,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
   tasks:[
   {k:'gaCourse',key:1,course:1,type:'Learning',h:5,skip:'ga',title:['Курс Google Analytics (GA4)','Google Analytics course (GA4)','Cours Google Analytics (GA4)'],
    gives:['Основы GA4 и сертификат Google. Это одно из частых требований в вакансиях.','GA4 basics and a Google certificate, a frequent requirement in job ads.','Les bases de GA4 et un certificat Google, souvent demandé dans les offres.'],mat:['ga4']},
-  {k:'gaDemo',key:1,type:'Practice',h:2.5,title:['Отчёт по демо-магазину GA4','Report on the GA4 demo shop','Rapport sur la boutique démo GA4'],
+  {k:'gaDemo',show:['Отчёт по данным магазина в GA4','A report on shop data in GA4','Un rapport sur les données d’une boutique dans GA4'],key:1,type:'Practice',h:2.5,title:['Отчёт по демо-магазину GA4','Report on the GA4 demo shop','Rapport sur la boutique démo GA4'],
    why:['Показать работодателю, что ты умеешь делать выводы из данных.','Show an employer you can draw conclusions from data.','Montrer à un employeur que tu sais tirer des conclusions des données.'],
    result:['Отчёт на страницу: 5 отчётов, слабое место воронки, 3 вывода и рекомендация.','A one-page report: 5 reports, the weak point of the funnel, 3 conclusions and a recommendation.','Un rapport d’une page : 5 rapports, le point faible de l’entonnoir, 3 conclusions et une recommandation.'],
    steps:[
@@ -228,7 +228,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
   tasks:[
   {k:'seoCourse',key:1,course:1,type:'Learning',h:4,skip:'seo',title:['Курс Semrush SEO Fundamentals','Semrush SEO Fundamentals course','Cours Semrush SEO Fundamentals'],
    gives:['Как работает поиск, техническое SEO и ключевые запросы. Нужно для аудита.','How search works, technical SEO and keywords. You need it for the audit.','Le fonctionnement de la recherche, le SEO technique et les mots-clés. Utile pour l’audit.'],mat:['semrush']},
-  {k:'audit',key:1,type:'Portfolio',h:8,real:1,title:['SEO-аудит местного бизнеса','SEO audit of a local business','Audit SEO d’une entreprise locale'],
+  {k:'audit',show:['SEO-аудит местного бизнеса','An SEO audit of a local business','Un audit SEO d’une entreprise locale'],key:1,type:'Portfolio',h:8,real:1,title:['SEO-аудит местного бизнеса','SEO audit of a local business','Audit SEO d’une entreprise locale'],
    why:['Главная работа портфолио и повод для разговора с работодателем.','The main portfolio piece and a conversation starter with employers.','La pièce maîtresse du portfolio et un sujet de conversation avec les employeurs.'],
    result:['PDF на 8–12 слайдов с рекомендациями по приоритету.','An 8–12 slide PDF with prioritised recommendations.','Un PDF de 8 à 12 diapositives avec des recommandations par priorité.'],
    steps:[
@@ -267,7 +267,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
   tasks:[
   {k:'adsCourse',cut:3,course:1,type:'Learning',h:5,skip:'ads',title:['Курс Google Ads Search','Google Ads Search course','Cours Google Ads Search'],
    gives:['Поисковые кампании, ключевые слова, ставки и сертификат Google.','Search campaigns, keywords, bids and a Google certificate.','Campagnes search, mots-clés, enchères et un certificat Google.'],mat:['ads']},
-  {k:'camp',cut:2,type:'Practice',h:2.5,title:['Структура тестовой кампании','Test campaign structure','Structure d’une campagne test'],
+  {k:'camp',show:['Структура кампании Google Ads','A Google Ads campaign structure','Une structure de campagne Google Ads'],cut:2,type:'Practice',h:2.5,title:['Структура тестовой кампании','Test campaign structure','Structure d’une campagne test'],
    why:['Собрать кампанию как на работе, но без запуска и денег.','Build a campaign as you would at work, without launching or spending.','Construire une campagne comme au travail, sans la lancer ni dépenser.'],
    result:['Таблица: ключевые слова, объявления, бюджет.','A table: keywords, ads, budget.','Un tableau : mots-clés, annonces, budget.'],
    steps:[
@@ -281,7 +281,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
   topics:[['предложение одной фразой','an offer in one sentence','une offre en une phrase'],['форма, согласие RGPD, аналитика','form, GDPR consent, analytics','formulaire, consentement RGPD, analyse']],
   result:['Работающая страница с заявками, которые видно в GA4.','A live page with sign-ups visible in GA4.','Une page en ligne avec des inscriptions visibles dans GA4.'],
   tasks:[
-  {k:'landing',key:1,type:'Portfolio',h:6,real:1,title:['Страница с одной кнопкой','A page with one button','Une page avec un seul bouton'],
+  {k:'landing',show:['Своя страница с формой','Your own page with a form','Ta propre page avec un formulaire'],key:1,type:'Portfolio',h:6,real:1,title:['Страница с одной кнопкой','A page with one button','Une page avec un seul bouton'],
    why:['Живой проект убеждает сильнее сертификатов.','A live project is more convincing than certificates.','Un projet en ligne convainc plus que des certificats.'],
    result:['Опубликованная страница с работающей формой.','A published page with a working form.','Une page publiée avec un formulaire qui fonctionne.'],
    steps:[
@@ -312,7 +312,7 @@ Je me permets de revenir vers vous au sujet de ma candidature du [date]. Je rest
   topics:[['кейс с цифрами','a case study with numbers','une étude de cas chiffrée'],['отклик под компанию','an application written for the company','une candidature adaptée à l’entreprise']],
   result:['Портфолио, список 30 компаний и 15 откликов.','A portfolio, a list of 30 companies and 15 applications.','Un portfolio, une liste de 30 entreprises et 15 candidatures.'],
   tasks:[
-  {k:'case',key:1,type:'Portfolio',h:4,real:1,title:['Кейс проекта и портфолио','Project case study and portfolio','Étude de cas et portfolio'],
+  {k:'case',show:['Кейс проекта с цифрами','A project case study with numbers','Une étude de cas chiffrée'],key:1,type:'Portfolio',h:4,real:1,title:['Кейс проекта и портфолио','Project case study and portfolio','Étude de cas et portfolio'],
    why:['Работодателю нужно показать, что ты умеешь, за пару минут.','You need to show an employer what you can do in a couple of minutes.','Il faut montrer à un employeur ce que tu sais faire en deux minutes.'],
    result:['Кейс на 1–2 страницы и 3 работы в портфолио.','A 1–2 page case study and 3 pieces in the portfolio.','Une étude de cas de 1 à 2 pages et 3 travaux dans le portfolio.'],
    steps:[
