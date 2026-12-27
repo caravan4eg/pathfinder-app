@@ -1,8 +1,9 @@
 /* =====================================================================
-   PathFinder · ЗНАКОМСТВО С СОВОЙ
+   PathFinder · ЗНАКОМСТВО
    Четыре вопроса → черновик маршрута с объяснением → «Начать» / «Поправить».
-   Живого ИИ здесь нет: сова подгоняет проверенную основу (base-*.js) под
-   ответы по правилам, поэтому нигде не написано «составлено ИИ».
+   Говорит само приложение (без «я»), сова только на картинке.
+   Живого ИИ здесь нет: правила подгоняют проверенную основу (base-*.js) под
+   ответы, поэтому нигде не написано «составлено ИИ».
    PF_GUIDE.build(ans, today) — чистая функция: ответы → маршрут + объяснения.
    PF_GUIDE.screen(ctx)       — экран; ctx даёт оболочка (index.html).
    ===================================================================== */
@@ -103,32 +104,32 @@ function build(ans,today){
   return {stages:res,finish:res[res.length-1].to,hours}}
  return {base:B,ans,today,plan:P,win,missed,known,off,dropped,target:tgt,all,pace,notes:notes()};
 
- /* ---------- почему маршрут такой: сова объясняет ---------- */
+ /* ---------- почему маршрут такой ---------- */
  function notes(){const N=[],n=Math.ceil(P.hours/pace),f=fy(P.finish),byAns=win&&P.finish===add(win.answer,14);
   const wait=win&&byAns;
   N.push(wait?L(`Финиш ${f}. Работы на ${wks(n)} по ${pace} ч, но без места в программе контракт не подписать, а программы отвечают с ${fd(win.answer)}. Получишь место раньше, закончишь раньше.`,
     `You finish on ${f}. There are ${wks(n)} of work at ${pace} h a week, but you need a place in a programme to sign, and programmes reply from ${fd(win.answer)}. A place sooner means an earlier finish.`,
     `Fin le ${f}. Il y a ${wks(n)} de travail à ${pace} h, mais il faut une place en formation pour signer, et les réponses arrivent à partir du ${fd(win.answer)}. Une place plus tôt, et tu finis plus tôt.`)
-   :L(`Финиш ${f}: всего около ${Math.round(P.hours)} ч, у тебя ${pace} ч в неделю. На последний этап даю не меньше шести недель: компании отвечают не сразу.`,
+   :L(`Финиш ${f}: всего около ${Math.round(P.hours)} ч, у тебя ${pace} ч в неделю. На последний этап отведено не меньше шести недель: компании отвечают не сразу.`,
     `You finish on ${f}: about ${Math.round(P.hours)} h in total, and you have ${pace} h a week. The last stage gets at least six weeks, because companies take time to reply.`,
     `Fin le ${f} : environ ${Math.round(P.hours)} h au total, et tu as ${pace} h par semaine. La dernière étape dure au moins six semaines, car les entreprises ne répondent pas tout de suite.`));
   const cs=HAVE.filter(x=>x.c&&known.has(x.id)).map(x=>tx(x.c));
-  if(cs.length)N.push(known.has('ads')&&cs.length===1&&dropped.has('camp')?L('Рекламу убрала: ты её уже знаешь.','I removed advertising: you already know it.','J’ai retiré la publicité : tu la connais déjà.')
-   :L(`${cs.length>1?'Курсы':'Курс'} ${join(cs)} убрала: это ты уже знаешь. Практические работы остались, их показывают работодателю.`,`I removed the ${join(cs)} course${cs.length>1?'s':''}: you already know this. The practical work stays, because employers want to see it.`,`J’ai retiré ${cs.length>1?'les cours':'le cours'} ${join(cs)} : tu connais déjà. Les travaux pratiques restent, car on les montre aux employeurs.`));
-  const less=[];if(known.has('cv'))less.push(L('CV осталось только обновить','your CV only needs an update','le CV est seulement à actualiser'));if(known.has('social'))less.push(L('задачу про посты убрала','the posting task is gone','la tâche sur les publications est retirée'));if(known.has('talk'))less.push(L('пробные собеседования убрала','mock interviews are gone','les entretiens d’entraînement sont retirés'));if(known.has('school'))less.push(L('подачи в школы нет, место уже есть','no school applications, you already have a place','pas de candidatures aux écoles, tu as déjà une place'));
+  if(cs.length)N.push(known.has('ads')&&cs.length===1&&dropped.has('camp')?L('Рекламы в плане нет: ты её уже знаешь.','Advertising is not in the plan: you already know it.','La publicité n’est pas dans le plan : tu la connais déjà.')
+   :L(`${cs.length>1?'Курсов':'Курса'} ${join(cs)} в плане нет: это ты уже знаешь. Практические работы остались, их показывают работодателю.`,`The ${join(cs)} course${cs.length>1?'s are':' is'} not in the plan: you already know this. The practical work stays, because employers want to see it.`,`${cs.length>1?'Les cours':'Le cours'} ${join(cs)} ${cs.length>1?'ne sont':'n’est'} pas dans le plan : tu connais déjà. Les travaux pratiques restent, car on les montre aux employeurs.`));
+  const less=[];if(known.has('cv'))less.push(L('CV осталось только обновить','your CV only needs an update','le CV est seulement à actualiser'));if(known.has('social'))less.push(L('задачи про посты нет','the posting task is gone','la tâche sur les publications est retirée'));if(known.has('talk'))less.push(L('пробных собеседований нет','mock interviews are gone','les entretiens d’entraînement sont retirés'));if(known.has('school'))less.push(L('подачи в школы нет, место уже есть','no school applications, you already have a place','pas de candidatures aux écoles, tu as déjà une place'));
   if(less.length){const s=join(less);N.push(s[0].toUpperCase()+s.slice(1)+'.')}
   if(!known.size)N.push(L('Начинаем с основ: каждая тема идёт от короткого курса к работе, которую можно показать.','We start from the basics: each topic goes from a short course to work you can show.','On part des bases : chaque sujet va d’un cours court à un travail à montrer.'));
   const ap=P.stages.flatMap(s=>s.tasks).find(t=>t.apply);
   if(ap&&win)N.push((missed?L(`На основной приём в M1 на Mon Master уже не успеть. Остаётся дополнительный, с ${fd(win.open)} по ${fd(win.close)}, и школы со своим набором.`,`It is too late for the main Mon Master round for M1. The extra round runs from ${fd(win.open)} to ${fd(win.close)}, and some schools recruit on their own dates.`,`Il est trop tard pour la phase principale de Mon Master. Il reste la phase complémentaire, du ${fd(win.open)} au ${fd(win.close)}, et les écoles qui recrutent à leurs propres dates.`)
-   :L(`Заявки в M1 через Mon Master принимают с ${fd(win.open)} по ${fd(win.close)}, твои поставила на ${fd(ap.due)}.`,`Mon Master takes M1 applications from ${fd(win.open)} to ${fd(win.close)}, I set yours for ${fd(ap.due)}.`,`Mon Master accepte les candidatures en M1 du ${fd(win.open)} au ${fd(win.close)}, j’ai prévu les tiennes pour le ${fd(ap.due)}.`))
-   +(P.moved?L(' Досье поставила в начало, чтобы успеть.',' I moved your application file to the start so you make it.',' J’ai placé le dossier au début pour être dans les temps.'):'')
+   :L(`Заявки в M1 через Mon Master принимают с ${fd(win.open)} по ${fd(win.close)}, твои стоят в плане на ${fd(ap.due)}.`,`Mon Master takes M1 applications from ${fd(win.open)} to ${fd(win.close)}, yours are planned for ${fd(ap.due)}.`,`Mon Master accepte les candidatures en M1 du ${fd(win.open)} au ${fd(win.close)}, les tiennes sont prévues pour le ${fd(ap.due)}.`))
+   +(P.moved?L(' Досье стоит в начале, чтобы успеть.',' Your application file comes first so you make it.',' Le dossier est placé au début pour être dans les temps.'):'')
    +L(' У других школ даты свои, проверь их в задаче про программы.',' Other schools have their own dates: check them in the programmes task.',' Les autres écoles ont leurs dates : vérifie-les dans la tâche sur les formations.'));
   const cut=all.flatMap(s=>s.tasks).filter(t=>dropped.has(t.k)&&!off.has(t.k)).map(t=>'«'+tx(t.title)+'»');
   if(tgt){const gap=Math.floor(diff(P.finish,tgt)/7);
    if(P.finish>tgt){const need=HOURS.find(h=>h>pace&&build(Object.assign({},ans,{hours:h}),today).plan.finish<=tgt);
-    N.push(L(`К ${fd(tgt)} при ${pace} ч в неделю не успеть, говорю честно.`,`At ${pace} h a week you will not make it by ${fd(tgt)}, to be honest.`,`À ${pace} h par semaine, ce ne sera pas prêt pour le ${fd(tgt)}, je préfère le dire.`)+(need?L(` Получится, если найдёшь ${need} ч.`,` It works if you can find ${need} h.`,` C’est possible avec ${need} h.`):''))}
+    N.push(L(`К ${fd(tgt)} при ${pace} ч в неделю не успеть.`,`At ${pace} h a week you will not make it by ${fd(tgt)}.`,`À ${pace} h par semaine, ce ne sera pas prêt pour le ${fd(tgt)}.`)+(need?L(` Получится, если найдёшь ${need} ч.`,` It works if you can find ${need} h.`,` C’est possible avec ${need} h.`):''))}
    else if(gap>=2)N.push(L(`До срока остаётся запас: ${wks(gap)}. Пригодится на сессию, болезнь и отдых.`,`That leaves ${wks(gap)} to spare before your deadline, for exams, illness and rest.`,`Il reste ${wks(gap)} de marge avant l’échéance, pour les examens, les imprévus et le repos.`))}
-  if(cut.length)N.push((ans.due==='fast'||P.finish>tgt?L('Оставила только главное, убрала: ','I kept only the essentials and removed: ','J’ai gardé l’essentiel et retiré : '):L('Чтобы уложиться в срок, убрала необязательное: ','To meet the deadline, I removed optional tasks: ','Pour tenir l’échéance, j’ai retiré du facultatif : '))+join(cut)+L('. Вернуть можно в «Поправить».','. You can bring them back under Adjust.','. Tu peux les remettre avec « Ajuster ».'));
+  if(cut.length)N.push((ans.due==='fast'||P.finish>tgt?L('В плане только главное. Не вошли: ','The plan keeps only the essentials. Left out: ','Le plan garde l’essentiel. Écarté : '):L('Чтобы уложиться в срок, не вошли необязательные задачи: ','To meet the deadline, these optional tasks were left out: ','Pour tenir l’échéance, ces tâches facultatives ont été écartées : '))+join(cut)+L('. Вернуть можно в «Поправить».','. You can bring them back under Adjust.','. Tu peux les remettre avec « Ajuster ».'));
   return N}
 }
 
@@ -157,7 +158,7 @@ function toRoute(b){const B=b.base,P=b.plan,D={en:{},fr:{}},src=window.PF_ROUTE.
   hardDates:hard,materials,tasks,recurring:[],
   glossary:src.glossary.map(g=>({en:g.en,fr:g.fr,ru:g.ru,text:old(g.text),section:old(g.section)})),
   i18n:D,
-  /* из чего собрано: по этим ответам сова сможет пересобрать маршрут */
+  /* из чего собрано: по этим ответам можно пересобрать маршрут */
   guide:{base:B.id,aim:B.aim,baseVersion:B.version,answers:b.ans,built:b.today}}))}
 
 /* ---------- экран ---------- */
@@ -168,26 +169,26 @@ const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify(G))}catch(e){}};
 const reset=()=>{G=fresh();try{sessionStorage.removeItem(SK)}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const opt=(attr,on,t,s,tag)=>`<button class="gd-o ${on?'on':''}" ${attr} aria-pressed="${!!on}"><span class="gd-ot"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span>${tag?`<span class="gd-tag">${esc(tag)}</span>`:''}</button>`;
-const talk=(img,h,p)=>`<div class="gd-owl">${img}<div class="gd-bub"><h1 id="gdh" tabindex="-1">${esc(h)}</h1>${p?`<p>${esc(p)}</p>`:''}</div></div>`;
+const talk=(img,h,p,lead)=>`<div class="gd-owl">${img}<div class="gd-bub"><h1 id="gdh" tabindex="-1">${esc(h)}</h1>${lead?`<p class="gd-lead">${esc(lead)}</p>`:''}${p?`<p>${esc(p)}</p>`:''}</div></div>`;
 const chips=(name,list,on)=>`<div class="gd-chips">${list.map(x=>`<button class="gchip ${on(x)?'on':''}" data-${name}="${x.id}" aria-pressed="${!!on(x)}">${esc(x.t)}</button>`).join('')}</div>`;
 const hName=h=>L(`${h} ч`,`${h} h`,`${h} h`);
 
 function html(ctx){const g=load();
- if(ctx.waiting)return `<div class="gd" data-noi18n>${talk(ctx.owlThink,L('Ищу твой маршрут…','Looking for your route…','Je cherche ton parcours…'))}</div>`;
+ if(ctx.waiting)return `<div class="gd" data-noi18n>${talk(ctx.owlThink,L('Загружаем твой маршрут…','Loading your route…','Chargement de ton parcours…'))}</div>`;
  const back=g.step>1?`<button class="lnk small" data-gd-back>${L('Назад','Back','Retour')}</button>`:'';
  const prog=g.step<=4?`<div class="gd-prog"><span>${L(`Вопрос ${g.step} из 4`,`Question ${g.step} of 4`,`Question ${g.step} sur 4`)}</span><i style="--w:${g.step*25}%"></i></div>`:'';
  let b='';
  if(g.step===1&&g.goal&&!ready(g.goal)){
-  b=talk(ctx.owlThink,L('Для другой темы проверенного маршрута пока нет','There is no tested route for other topics yet','Je n’ai pas encore de parcours éprouvé pour un autre sujet'),
-    L('Собирать наугад не буду. Сейчас я хорошо знаю одну дорогу: к профессии Junior Marketing Specialist.','I will not guess. Right now I know one road well: to becoming a Junior Marketing Specialist.','Je ne vais pas improviser. Pour l’instant, je connais bien une seule route : celle du métier de Junior Marketing Specialist.'))
+  b=talk(ctx.owlThink,L('Для другой темы проверенного маршрута пока нет','There is no tested route for other topics yet','Il n’y a pas encore de parcours éprouvé pour un autre sujet'),
+    L('Пока в PathFinder есть один проверенный маршрут: к профессии Junior Marketing Specialist.','For now, PathFinder has one tested route: to becoming a Junior Marketing Specialist.','Pour l’instant, PathFinder propose un seul parcours éprouvé : celui du métier de Junior Marketing Specialist.'))
    +`<label class="small" for="gdw">${L('Какая тема тебе интересна?','Which topic interests you?','Quel sujet t’intéresse ?')}</label><input class="fld" id="gdw" maxlength="80" value="${esc(ctx.interest||'')}"><button class="btn sec" id="gdws">${L('Передать автору, без имени','Tell the author, no name attached','Transmettre à l’auteur, sans ton nom')}</button>
    <button class="btn pri" data-gd-ungoal>${L('Вернуться к маркетингу','Back to marketing','Revenir au marketing')}</button>
    <button class="btn sec" data-gd-claude>${L('Собрать свой маршрут в чате Claude','Build my own route in a Claude chat','Créer mon parcours dans un chat Claude')}</button>`}
- else if(g.step===1)b=prog+talk(ctx.owl,ctx.forced?L('Привет! Я Сова, твой проводник','Hi! I’m the Owl, your guide','Bonjour ! Je suis la Chouette, ton guide'):L('Соберём новый маршрут','Let’s build a new route','Créons un nouveau parcours'),L('Ответь на четыре коротких вопроса и получишь план по неделям до Junior Marketing Specialist и список работ, которые покажешь работодателю. Бесплатно и без регистрации. Что ищешь для начала?','Answer four short questions and get a week-by-week plan to become a Junior Marketing Specialist, plus a list of work to show employers. Free, no sign-up. What are you looking for first?','Réponds à quatre questions courtes : tu auras un plan semaine par semaine pour devenir Junior Marketing Specialist et la liste des travaux à montrer aux employeurs. Gratuit, sans inscription. Que cherches-tu pour commencer ?'))
+ else if(g.step===1)b=prog+talk(ctx.owl,ctx.forced?L('Привет! Это PathFinder','Hi! This is PathFinder','Bonjour ! Voici PathFinder'):L('Соберём новый маршрут','Let’s build a new route','Créons un nouveau parcours'),L('Ответь на четыре коротких вопроса и получишь план по неделям и список работ, которые покажешь работодателю. Бесплатно и без регистрации. Что ищешь для начала?','Answer four short questions and get a week-by-week plan and a list of work to show employers. Free, no sign-up. What are you looking for first?','Réponds à quatre questions courtes : tu auras un plan semaine par semaine et la liste des travaux à montrer aux employeurs. Gratuit, sans inscription. Que cherches-tu pour commencer ?'),ctx.forced&&L('Твой персональный навигатор от учёбы до первой работы в маркетинге','Your personal navigator from your studies to your first marketing job','Ton guide personnel, des études au premier emploi en marketing'))
   +`<div class="gd-list">${GOALS.map(o=>opt(`data-gd-goal="${o.id}"`,g.goal===o.id,tx(o.t),o.s&&tx(o.s))).join('')}</div>
   ${ctx.forced&&ctx.login?`<button class="btn sec" data-gd-login>${L('У меня уже есть аккаунт','I already have an account','J’ai déjà un compte')}</button>`:''}${ctx.old?`<button class="lnk small" data-gd-skip>${L('Оставить прежний маршрут','Keep the previous route','Garder l’ancien parcours')}</button>`:''}
   <div class="gd-lang">${['ru','en','fr'].map(l=>`<button class="gchip ${lang()===l?'on':''}" data-gd-lang="${l}" aria-pressed="${lang()===l}">${l.toUpperCase()}</button>`).join('')}</div>${ctx.forced&&window.PF_ABOUT?`<p class="gd-about"><a class="lnk small" href="#about">${PF_ABOUT.link()}</a></p>`:''}`;
- else if(g.step===2)b=prog+talk(ctx.owl,L('Что у тебя уже есть?','What do you already have?','Qu’as-tu déjà ?'),L('Отметь всё, что подходит. Лишнее уберу.','Tick everything that applies. I will remove what you do not need.','Coche tout ce qui s’applique. Je retirerai le superflu.'))
+ else if(g.step===2)b=prog+talk(ctx.owl,L('Что у тебя уже есть?','What do you already have?','Qu’as-tu déjà ?'),L('Отметь всё, что подходит. Лишнего в плане не будет.','Tick everything that applies. The plan will skip what you do not need.','Coche tout ce qui s’applique. Le plan laissera de côté le superflu.'))
   +`<div class="gd-list two">${haveFor(g.goal).map(o=>opt(`data-gd-have="${o.id}"`,g.have.includes(o.id),tx(o.t))).join('')}</div><button class="btn pri" data-gd-next>${g.have.length?L('Дальше','Next','Suivant'):L('Пока ничего, начну с нуля','Nothing yet, I start from zero','Rien encore, je pars de zéro')}</button>`;
  else if(g.step===3)b=prog+talk(ctx.owl,L('Сколько часов в неделю есть на маршрут?','How many hours a week do you have?','Combien d’heures par semaine as-tu ?'),L('Лучше меньше, но каждую неделю. От этого зависит финиш.','Less but every week is better. The finish date depends on it.','Mieux vaut peu mais chaque semaine. La date de fin en dépend.'))
   +`<div class="gd-list two">${HOURS.map((h,i)=>opt(`data-gd-hours="${h}"`,g.hours===h,hName(h),[L('пара вечеров','a couple of evenings','deux soirées'),L('час по будням','an hour on weekdays','une heure en semaine'),L('один полный день','one full day','une journée entière'),L('полтора дня','a day and a half','un jour et demi')][i])).join('')}</div>`;
@@ -202,7 +203,7 @@ function draft(ctx,g){const D=build(g,ctx.today),P=D.plan,n=P.stages.length,nt=P
   <h3>${L('Срок','Deadline','Échéance')}</h3>${chips('gd-due',dueFor(D.base.aim).map(o=>({id:o.id,t:tx(o.t)})),x=>x.id===g.due)}
   <h3>${L('Уже есть','Already have','Déjà acquis')}</h3>${chips('gd-have',haveFor(D.base.aim).map(o=>({id:o.id,t:tx(o.t)})),x=>g.have.includes(x.id))}
   <h3>${L('Задачи','Tasks','Tâches')}</h3><p class="small muted">${L('Сними галочку, и задача уйдёт из маршрута. Звёздочкой отмечены обязательные.','Untick a task to remove it. Stars mark the required ones.','Décoche une tâche pour la retirer. L’étoile marque les obligatoires.')}</p>
-  <div class="gd-tasks">${D.all.flatMap(s=>s.tasks).map(t=>{const gone=D.dropped.has(t.k),on=!D.off.has(t.k)&&!gone;return `<label class="gd-t"><input type="checkbox" data-gd-task="${t.k}" ${on?'checked':''} ${t.lock?'disabled':''}><span>${t.key?'★ ':''}${esc(tx(t.title))}${gone?` <small class="muted">${L('убрала ради срока','removed for the deadline','retirée pour l’échéance')}</small>`:''}</span></label>`}).join('')}</div></section>`:'';
+  <div class="gd-tasks">${D.all.flatMap(s=>s.tasks).map(t=>{const gone=D.dropped.has(t.k),on=!D.off.has(t.k)&&!gone;return `<label class="gd-t"><input type="checkbox" data-gd-task="${t.k}" ${on?'checked':''} ${t.lock?'disabled':''}><span>${t.key?'★ ':''}${esc(tx(t.title))}${gone?` <small class="muted">${L('не вошла из-за срока','removed for the deadline','retirée pour l’échéance')}</small>`:''}</span></label>`}).join('')}</div></section>`:'';
  const ts=P.stages.flatMap(s=>s.tasks),show=ts.filter(t=>t.show),cert=ts.filter(t=>t.course).length;
  const proof=show.length?`<section class="card gd-proof"><h2>${L('Что ты сможешь показать работодателю','What you will be able to show employers','Ce que tu pourras montrer aux employeurs')}</h2><ul>${show.map(t=>`<li><span>${esc(tx(t.show))}</span> <small>${L('до','by','avant le')} ${fd(t.due,0,sh)}</small></li>`).join('')}</ul>${cert?`<p class="small muted">${L(`И ${cert} ${plr(cert,'сертификат','сертификата','сертификатов')} о курсах.`,`Plus ${cert} course certificate${cert>1?'s':''}.`,`Et ${cert} certificat${cert>1?'s':''} de cours.`)}</p>`:''}</section>`:'';
  return talk(ctx.owl,L('Вот маршрут под твои ответы','Here is a route that fits your answers','Voici un parcours adapté à tes réponses'),L('Это черновик, его можно менять.','It is a draft, and you can change it.','C’est un brouillon, tu peux le modifier.'))
