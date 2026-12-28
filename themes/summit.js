@@ -156,7 +156,7 @@
  .d-chk li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:6px 0;text-align:left;font:500 14.5px/1.25 var(--font-body);color:var(--ink);cursor:pointer}
  .d-ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink2) 50%,transparent);display:grid;place-items:center}
  .dn .d-ck{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.d-ck .si{width:13px;height:13px;stroke-width:3.2}
- .d-more{font-size:14px}
+ .d-more{font-size:14px}.d-evn{margin:-4px 0 4px;font-size:13.5px;line-height:1.4;color:color-mix(in srgb,var(--ink) 78%,transparent)}.d-et .late{color:var(--ms-ink)!important;font-weight:600}.d-ev .d-chev{width:18px;height:18px;color:var(--ink2)}.d-ev li button:hover b{text-decoration:underline}
  .d-ev li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:5px 0;text-align:left;color:var(--ink);cursor:pointer}
  .d-dt{flex:none;display:block;width:3.1em;padding:4px 0;border-radius:10px;background:var(--acc-soft);text-align:center;font:600 12px/1.1 var(--font-body);color:var(--ink2)}
  .d-dt::first-line{font:800 19px/1.1 var(--font-head);color:var(--ink)}

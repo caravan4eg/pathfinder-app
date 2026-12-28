@@ -168,6 +168,13 @@ const EX={
 'Новое кладётся кнопкой «+», а что и когда сделано, видно в Журнале на Маршруте.':['Add new things with “+”; what you did and when is in the Log on the Route.','Ajoute avec « + » ; ce que tu as fait et quand se trouve dans le Journal du Parcours.'],
 'Работы, сертификаты и портфолио для работодателя, а ещё материалы и заметки':['Your work, certificates and portfolio for employers, plus materials and notes','Tes travaux, certificats et portfolio pour les employeurs, avec tes supports et tes notes'],
 'Короткие подсказки на экранах.':['Short tips on the screens.','Petits conseils sur les écrans.'],
+'Эти даты назначены не нами, перенести их нельзя. Нажми, чтобы увидеть, что успеть.':['These dates are set by others and cannot be moved. Tap one to see what to get done.','Ces dates sont imposées, on ne peut pas les déplacer. Appuie pour voir quoi préparer.'],
+'Открыть календарь':['Open calendar','Ouvrir le calendrier'],
+'Показать в календаре':['Show in calendar','Voir dans le calendrier'],
+'перенести нельзя':['cannot be moved','non déplaçable'],
+'По плану до этой даты':['Planned before this date','Prévu avant cette date'],
+'Что успеть к этой дате':['What to finish by this date','À terminer avant cette date'],
+'Что сделать после неё':['What to do after it','À faire ensuite'],
 'Важные сроки':['Key deadlines','Échéances importantes'],
 'что дал курс и твои находки':['from the course, plus your finds','fourni par le cours et tes trouvailles'],
 'сданное, сертификаты, CV':['submitted work, certificates, CV','travaux rendus, certificats, CV'],
@@ -406,6 +413,7 @@ const PHRE=PH.map(p=>[new RegExp(`(^|[^${CYR}])${esc(p[0])}(?![${CYR}])`,'g'),p]
 const pl={en:(n,a,b)=>n==1?a:b,fr:(n,a,b)=>n<2?a:b};
 const DT=`\\d{1,2} [A-Za-zéûÀ-ÿ]+\\.?`;
 const P=[
+[/^осталось дней: (\d+)$/g,(m,a)=>[`${a} days left`,`dans ${a} jours`]],
 [/^Все задачи этапа · (\d+) из (\d+)$/g,(m,a,b)=>[`All stage tasks · ${a} of ${b}`,`Toutes les tâches de l’étape · ${a} sur ${b}`]],
 [/(\d+) мин(?![А-Яа-я])/g,(m,n)=>[`${n} min`,`${n} min`]],
 [/^Модули курса — на (.+)\. Новые термины записывай в глоссарий\.$/g,(m,n)=>[`The course modules are on ${n}. Add new terms to your glossary.`,`Les modules du cours sont sur ${n}. Note les nouveaux termes dans ton glossaire.`]],
