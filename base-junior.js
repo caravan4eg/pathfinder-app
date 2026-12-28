@@ -32,6 +32,10 @@
  cv:{alternance:['alternance в цифровом маркетинге','apprenticeship in digital marketing','alternance en marketing digital'],stage:['стажировка в цифровом маркетинге','internship in digital marketing','stage en marketing digital'],job:['первая работа в цифровом маркетинге','first job in digital marketing','premier emploi en marketing digital']},
  about:{alternance:['ищет alternance в цифровом маркетинге','looking for a digital marketing apprenticeship','cherche une alternance en marketing digital'],stage:['ищет стажировку в цифровом маркетинге','looking for a digital marketing internship','cherche un stage en marketing digital'],job:['ищет первую работу в цифровом маркетинге','looking for a first digital marketing job','cherche un premier emploi en marketing digital']},
  /* даты приёма в M1 через Mon Master, сверено 25.12.2026 (letudiant.fr, demarchesadministratives.fr). answer — с какого дня приходят предложения по alternance или ответы дополнительной фазы */
+ windowNote:{
+  open:['С этого дня на сайте Mon Master можно подавать заявки в M1. К этой дате приготовь список программ, CV и письмо.','From this day you can apply to M1 programmes on the Mon Master site. Have your programme list, CV and letter ready by then.','À partir de ce jour, tu peux candidater en M1 sur le site Mon Master. Prépare d’ici là ta liste de formations, ton CV et ta lettre.'],
+  close:['Последний день, когда Mon Master принимает заявки в M1. Лучше подать на несколько дней раньше.','The last day Mon Master accepts M1 applications. It is best to apply a few days earlier.','Dernier jour de candidature en M1 sur Mon Master. Mieux vaut candidater quelques jours avant.']},
+ windowMat:['monm','cvl'],
  windows:{alternance:[
   {id:'main',open:'2027-02-08',close:'2027-03-23',answer:'2027-06-10'},
   {id:'extra',open:'2027-06-17',close:'2027-06-23',answer:'2027-07-09'}],stage:[],job:[]},
