@@ -75,7 +75,7 @@
  .d-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.d-h h3{flex:1;margin:0;font-size:17px}.d-hic{color:var(--acc);width:22px;height:22px}
  .d-ey{font-size:14px;font-weight:600;color:var(--ink2)}
  .d-goal{display:flex;align-items:center;gap:12px}.d-gi{color:var(--acc);flex:none;align-self:flex-start;margin-top:4px}.d-gi .si{width:40px;height:40px;stroke-width:1.7}
- .d-gt{flex:1;min-width:0}.d-goal h2{font-size:23px;line-height:1.12;margin:2px 0 4px}.d-sub{font-size:14px;color:var(--ink2)}.d-sub .late{color:var(--ms-ink)}
+ .d-gt{flex:1;min-width:0}.d-goal h2{font-size:23px;line-height:1.12;margin:2px 0 4px}.d-sub{font-size:14px;color:color-mix(in srgb,var(--ink) 78%,transparent)}.d-sub .late{color:var(--ms-ink)}
  .d-ring{flex:none;width:80px;height:80px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 80%,transparent 81% 100%),conic-gradient(var(--acc) calc(var(--p,0)*1%),var(--soft) 0)}
  /* телефон: пейзаж внутри карточки цели вместо отдельной полосы — сразу видна текущая задача */
  .d-gsc{display:none}
@@ -94,7 +94,7 @@
  .d-ring b{font:800 22px/1 var(--font-head)}.d-ring small{font-size:11px;color:var(--ink2);margin-top:2px}
  .d-dots{position:relative;display:block;width:100%;cursor:pointer;overflow-x:auto;scrollbar-width:none;padding:4px 2px;margin:-4px 0 0}.d-dots::-webkit-scrollbar{display:none}
  .d-track{display:flex;align-items:center;min-width:100%;width:max-content}.d-track i{flex:1;height:3px;min-width:14px;background:var(--soft)}.d-track i.g{background:var(--acc)}
- .d-track b{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--font-body);color:var(--ink2);border:2px solid color-mix(in srgb,var(--ink2) 40%,transparent);background:var(--card)}
+ .d-track b{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--font-body);color:color-mix(in srgb,var(--ink) 78%,transparent);border:2px solid color-mix(in srgb,var(--ink2) 60%,transparent);background:var(--card)}
  .d-track b.done{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.d-track b.done .si{width:16px;height:16px;stroke-width:3}
  .d-track b.now{width:36px;height:36px;font-size:17px;color:var(--acc);border:3px solid var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
  .d-track b.fl{border:0;background:none;color:var(--acc);width:24px;box-shadow:none}.d-track b.fl .si{width:24px;height:24px}
@@ -115,7 +115,42 @@
  .d-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;margin-bottom:14px}.d-meta i{width:1px;height:16px;background:var(--line);margin:0 4px}.d-meta .late{color:var(--ms-ink);font-weight:700}.d-meta svg.i{width:15px;height:15px}
  .d-go{width:auto!important;display:inline-flex!important;align-items:center;gap:10px;min-height:50px;padding:0 24px!important;border-radius:999px!important;font-size:17px;font-weight:700}
  .d-all1{display:block;margin-top:10px;min-height:40px}
- @media (min-width:1100px){.d-grid.d-solo{grid-template-columns:minmax(0,760px);justify-content:center}}
+ /* Главная на компьютере: пейзаж во всю ширину, цель и маршрут на всю сетку, между ними задача и сроки одной высоты.
+    d-tall: справа несколько карточек, тогда маршрут встаёт под задачу; d-solo: справа ничего нет */
+ .d-lb{display:none}
+ /* Маршрут на компьютере: пейзаж во всю ширину, слева текущий этап, справа весь маршрут */
+ @media (min-width:1100px){
+  main:has(>.d-rhero){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;align-content:start}
+  main:has(>.d-rhero)>*{grid-column:1/-1;margin:0}
+  main:has(>.d-rhero)>.d-rhero{position:static;height:150px;overflow:visible;margin:0}
+  main:has(>.d-rhero)>.d-rhero .d-scene{inset:72px 0 auto;height:320px}
+  main:has(>.d-rhero)>.d-rhero .d-rht{background:none;padding:10px 0}
+  main:has(>.d-rhero)>:not(.d-rhero){position:relative;z-index:1}
+  main:has(>.d-rhero)>.d-stage{grid-column:1;margin:0!important;max-width:none}main:has(>.d-rhero)>.d-all{grid-column:2;max-width:none}
+ }
+ @media (min-width:960px){
+  .app{position:relative}
+  body[data-pg="home"] .scene{position:absolute;left:0;right:0;top:72px;margin:0;height:clamp(300px,38vh,440px)}
+  .d-home{margin-top:clamp(64px,30vh - 150px,190px)}
+ }
+ @media (min-width:1100px){
+  .d-home{grid-template:"goal goal" "task side" "route route"/minmax(0,1.6fr) minmax(320px,1fr);gap:20px;align-items:stretch}
+  .d-home.d-tall{grid-template:"goal goal" "task side" "route side" 1fr/minmax(0,1.6fr) minmax(320px,1fr);align-items:start}
+  .d-home.d-solo{grid-template:"goal" "task" "route"/minmax(0,1fr)}
+  .d-home .d-c1{display:contents}.d-home .d-goal{grid-area:goal}.d-home .d-task{grid-area:task}.d-home .d-route{grid-area:route}
+  .d-home .d-c2{grid-area:side;position:static;display:flex;flex-direction:column;gap:20px}
+  .d-home .card{margin:0;padding:20px 22px!important}
+  .d-home:not(.d-tall) .d-ev{flex:1;display:flex;flex-direction:column}.d-home:not(.d-tall) .d-ev .d-more{margin-top:auto;align-self:flex-start}
+  .d-home .d-ev li button{padding:9px 0;gap:12px}.d-home .d-et b{font-size:15px}
+  .d-home .d-goal h2{font-size:27px}.d-home .d-task h2{font-size:25px}
+  .d-home .d-dots{padding:4px 0 30px;margin-bottom:-4px}.d-home .d-track{padding:0 46px}
+  .d-home .d-track b{position:relative}
+  .d-home .d-lb{display:block;position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);width:max-content;max-width:104px;text-align:center;font:500 13px/1.25 var(--font-body);color:color-mix(in srgb,var(--ink) 78%,transparent)}
+  .d-home .d-track b.now .d-lb{font-weight:700;color:var(--ink)}
+  .d-home .d-cap{display:none}
+ }
+ @media (min-width:1100px) and (max-width:1320px){.d-home .d-dots{padding-bottom:42px}.d-home .d-lb{max-width:82px;font-size:12px}}
+ @media (min-width:1100px){.d-home.d-tall .d-track b:not(.now) .d-lb{display:none}}
  .d-bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.d-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--pine-light))}
  .d-ev ul,.d-chk,.d-all ol{list-style:none;margin:8px 0 4px;padding:0}
  .d-chk li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:6px 0;text-align:left;font:500 14.5px/1.25 var(--font-body);color:var(--ink);cursor:pointer}
@@ -125,7 +160,7 @@
  .d-ev li button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:5px 0;text-align:left;color:var(--ink);cursor:pointer}
  .d-dt{flex:none;display:block;width:3.1em;padding:4px 0;border-radius:10px;background:var(--acc-soft);text-align:center;font:600 12px/1.1 var(--font-body);color:var(--ink2)}
  .d-dt::first-line{font:800 19px/1.1 var(--font-head);color:var(--ink)}
- .d-et{flex:1;min-width:0}.d-et b{display:block;font:600 14px/1.25 var(--font-body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.d-et small{font-size:12.5px;color:var(--ink2)}
+ .d-et{flex:1;min-width:0}.d-et b{display:block;font:600 14px/1.25 var(--font-body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.d-et small{font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent)}
  .d-warn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ms);color:#fff;display:grid;place-items:center}.d-warn .si{width:16px;height:16px;stroke-width:2.8}
  /* Маршрут */
  .d-rhero{position:relative;margin:-8px -16px 0;height:190px;overflow:hidden}
@@ -172,6 +207,6 @@
  :root[data-pf-dark="1"] .d-dt{background:rgba(150,225,205,.1)}
  :root[data-pf-dark="1"] .d-pills button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 18%,var(--card));color:var(--acc)}
  :root[data-pf-dark="1"] .d-mat{background:rgba(150,225,205,.06)}
- @media (min-width:960px){.d-rhero{margin:-8px -40px 0;height:240px}.d-stage,.d-all,.d-bhero,.d-pills,.d-search,.d-list,.d-bfoot{max-width:860px}.d-task .fnow{width:55%}}
+ @media (min-width:960px){.d-rhero{margin:-8px -40px 0;height:240px}.d-stage,.d-all{max-width:860px}.d-task .fnow{width:55%}}
  `
 };
